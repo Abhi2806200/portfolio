@@ -641,8 +641,10 @@ export function startJourney(): Journey {
       const shift = height * 0.14 * smoothstep(0.15, 0.2, progress) * (1 - smoothstep(0.9, 0.93, progress));
       camera.setViewOffset(width, height, 0, shift, width, height);
     } else if (tabletPortrait) {
-      const side = keyframeValue(JOURNEY.offset, progress) * (1 - keyframeValue(TABLET_PORTRAIT_FRAMING.center, progress));
-      const rise = TABLET_PORTRAIT_FRAMING.rise * keyframeValue(TABLET_PORTRAIT_FRAMING.weight, progress);
+      const skills = keyframeValue(TABLET_PORTRAIT_FRAMING.skills, progress);
+      const center = Math.max(keyframeValue(TABLET_PORTRAIT_FRAMING.center, progress), skills);
+      const side = keyframeValue(JOURNEY.offset, progress) * (1 - center);
+      const rise = TABLET_PORTRAIT_FRAMING.rise * Math.max(keyframeValue(TABLET_PORTRAIT_FRAMING.weight, progress), skills);
       camera.setViewOffset(width, height, -width * side, height * rise, width, height);
     } else {
       camera.setViewOffset(width, height, -width * keyframeValue(JOURNEY.offset, progress), 0, width, height);

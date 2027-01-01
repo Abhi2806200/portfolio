@@ -391,6 +391,10 @@ html.locked .sec>.pin,html.locked header.ui{opacity:0!important}
 .gl .contact .pin{align-items:flex-end}
 .gl .contact .panel{max-width:min(440px,100% - 48px)}
 }
+@media (min-width:760px) and (max-width:1023.98px) and (orientation:portrait){
+.gl .skills .pin{align-items:flex-end}
+.gl .skills .panel{max-width:min(640px,100% - 48px)}
+}
 @media (min-width:760px) and (max-height:900px){
 .gl .hero .role{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;margin:0}
 .gl .hero .panel{max-width:540px;padding:20px 24px}

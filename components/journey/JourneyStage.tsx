@@ -2,8 +2,13 @@
 
 import { useEffect } from "react";
 
-const THREE_URL = "https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js";
 const WORLD_URL = "/journey/world.js";
+
+declare global {
+  interface Window {
+    THREE?: typeof import("three");
+  }
+}
 
 let booted = false;
 
@@ -18,16 +23,21 @@ function loadScript(src: string) {
   });
 }
 
+function fallBackToFlat() {
+  document.documentElement.classList.add("flat");
+  document.documentElement.classList.remove("locked", "gl");
+}
+
 export default function JourneyStage() {
   useEffect(() => {
     if (booted) return;
     booted = true;
-    loadScript(THREE_URL)
-      .then(() => loadScript(WORLD_URL))
-      .catch(() => {
-        document.documentElement.classList.add("flat");
-        document.documentElement.classList.remove("locked", "gl");
-      });
+    import("three")
+      .then((three) => {
+        window.THREE = three;
+        return loadScript(WORLD_URL);
+      })
+      .catch(fallBackToFlat);
   }, []);
 
   return null;

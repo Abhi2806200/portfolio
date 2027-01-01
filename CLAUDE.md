@@ -21,7 +21,7 @@ Personal portfolio site (Next.js), branch `design_change`. The home page is the 
 
 ## Stack
 
-Next.js 15.5 (App Router) · React 19 · TypeScript (strict) · Tailwind CSS 3.4 (only `@tailwind utilities`, no preflight) · three 0.170 in package.json (not used yet; the page runs three.js r128 from cdnjs) · `clsx` + `tailwind-merge`. Deployed on Vercel (`vercel.json`).
+Next.js 15.5 (App Router) · React 19 · TypeScript (strict) · Tailwind CSS 3.4 (only `@tailwind utilities`, no preflight) · three 0.170 (loaded with a dynamic import in `JourneyStage` and handed to `world.js` as `window.THREE`) · `clsx` + `tailwind-merge`. Deployed on Vercel (`vercel.json`).
 
 ## Structure
 
@@ -30,7 +30,7 @@ app/                  layout.tsx (next/font Unbounded, Inter, Sacramento as CSS 
                       html.flat or html.gl; metadata; Person and WebSite JSON-LD), page.tsx (journey-data JSON + components),
                       globals.css (artifact styles), opengraph-image, icon, apple-icon, manifest, sitemap, robots
 components/journey/   JourneyChrome (loader, Hello, Start, header, menu), JourneySections (all panels from lib/data.ts),
-                      JourneyStage (client: loads r128 then /journey/world.js once), icons
+                      JourneyStage (client: imports three 0.170, sets window.THREE, then loads /journey/world.js once), icons
 lib/data.ts           All content: siteConfig, socialLinks, experiences, projects, skills, journey, yearsOfExperience, resumeUrl
 lib/utils.ts          cn()
 types/index.ts        Shared types (JourneyContent and friends)
@@ -48,7 +48,8 @@ Fonts: Unbounded (display), Inter (body), Sacramento (Hello). Colours live in `a
 - Source artifact: https://claude.ai/artifact/SKqrvqb5EjwK26UgCKgGU4 (still has `EMAIL_HERE`; the repo is now the source of truth).
 - Chapters: Hero → Welcome → About → Experience → Skills → Projects → Contact → Ending room; iPhone-style Hello intro, Start button, cinematic camera intro; scrolling past the end fades and loops to the top.
 - Step A is done: `world.js` is the artifact script with content read from `#journey-data` (hellos, email, jobs, skill groups, projects, contact wall), font names read from the next/font CSS variables, and asset paths under `/journey/`.
-- Next: step B (three 0.170 in TypeScript, `lib/journey/`), then modules, React islands (menu, sound, intro, skip intro), then glTF + meshopt and mobile budgets. r128 → 0.170 breaks: encodings → color spaces, colour management on by default, physical light units, no RGBEEncoding (sky.png), no WebGLMultisampleRenderTarget, no WebGL1, uv2 ignored.
+- Step B1 is done (not committed yet): `world.js` runs on three 0.170. Fixes, each checked against step A by measuring the post-processing render target: `ColorManagement.enabled=false`; `outputColorSpace`/`colorSpace` instead of encodings; every light intensity × π (`LI`) and point-light decay 1 (`PD`) to match the legacy falloff; `sky.png` (RGBE) decoded on the GPU into a HalfFloat target before PMREM; `samples:4` render target instead of WebGLMultisampleRenderTarget; `capabilities.isWebGL2` check removed (post-processing was silently off); `uv2` removed; standard materials get `envMap` set explicitly because since r163 `envMapIntensity` is ignored for `scene.environment`. The pre-paint check now requires WebGL2.
+- Next: step B2 (TypeScript modules in `lib/journey/`, ADR 0002), then React islands (menu, sound, intro, skip intro), then glTF + meshopt and mobile budgets.
 - Owner decisions (2027-01-01): no project counts and no "Companies" stat; experience is Antier Solutions + Freelance only; years are computed from `careerStartYear`; sound turns on when Start is pressed; the WhatsApp number is never shown as text, only linked; only `abhishek_resume.pdf` is kept.
 
 ## Conventions

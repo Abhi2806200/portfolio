@@ -65,14 +65,23 @@ export const TABLET_PORTRAIT_FRAMING = {
     [0.585, 1],
     [0.6, 0],
   ],
+  projects: [
+    [0.6, 0],
+    [0.64, 1],
+    [0.74, 1],
+    [0.76, 0],
+  ],
   pull: 8,
   rise: 0.18,
+  projectsRise: 0.1,
 } as const satisfies {
   weight: readonly OffsetKey[];
   center: readonly OffsetKey[];
   skills: readonly OffsetKey[];
+  projects: readonly OffsetKey[];
   pull: number;
   rise: number;
+  projectsRise: number;
 };
 
 export const JOURNEY: JourneyConfig = {

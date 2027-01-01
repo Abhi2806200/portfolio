@@ -642,9 +642,12 @@ export function startJourney(): Journey {
       camera.setViewOffset(width, height, 0, shift, width, height);
     } else if (tabletPortrait) {
       const skills = keyframeValue(TABLET_PORTRAIT_FRAMING.skills, progress);
-      const center = Math.max(keyframeValue(TABLET_PORTRAIT_FRAMING.center, progress), skills);
+      const projects = keyframeValue(TABLET_PORTRAIT_FRAMING.projects, progress);
+      const center = Math.max(keyframeValue(TABLET_PORTRAIT_FRAMING.center, progress), skills, projects);
       const side = keyframeValue(JOURNEY.offset, progress) * (1 - center);
-      const rise = TABLET_PORTRAIT_FRAMING.rise * Math.max(keyframeValue(TABLET_PORTRAIT_FRAMING.weight, progress), skills);
+      const rise =
+        TABLET_PORTRAIT_FRAMING.rise * Math.max(keyframeValue(TABLET_PORTRAIT_FRAMING.weight, progress), skills) +
+        TABLET_PORTRAIT_FRAMING.projectsRise * projects;
       camera.setViewOffset(width, height, -width * side, height * rise, width, height);
     } else {
       camera.setViewOffset(width, height, -width * keyframeValue(JOURNEY.offset, progress), 0, width, height);
@@ -708,7 +711,7 @@ export function startJourney(): Journey {
     const cameraProgress = narrow
       ? leadProgress(hurryEnding(progress, MOBILE_BUDGET.endingCamera), MOBILE_BUDGET.projectsCamera)
       : tabletPortrait
-        ? hurryEnding(progress, MOBILE_BUDGET.endingCamera)
+        ? leadProgress(hurryEnding(progress, MOBILE_BUDGET.endingCamera), MOBILE_BUDGET.projectsCamera)
         : progress;
     cameraPath.sample(cameraProgress, target, look);
     if (tabletPortrait) {

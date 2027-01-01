@@ -63,7 +63,8 @@ Fonts: Oxanium (display), Space Grotesk (heading), DM Sans (body), DM Mono. Colo
 ## Git
 
 - Commits and PRs carry no Claude attribution: no `Co-Authored-By: Claude` trailer, no "Generated with Claude Code" line. Author is the owner's git identity.
-- Commit or push only when the owner asks.
+- Commit only when the owner asks.
+- Every `git push` needs the owner's explicit approval right before it (show branch and commits first); an earlier request does not count.
 
 ## Sub-agents (`.claude/agents/`)
 

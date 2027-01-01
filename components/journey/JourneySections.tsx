@@ -249,16 +249,20 @@ export default function JourneySections() {
                       <li key={tech}>{tech}</li>
                     ))}
                   </ul>
-                  <a
-                    className="pl"
-                    href={project.liveUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label={`View live site: ${project.title}`}
-                  >
-                    View Live Site
-                    <ArrowUpRightIcon />
-                  </a>
+                  {project.liveUrl ? (
+                    <a
+                      className="pl"
+                      href={project.liveUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={`View live site: ${project.title}`}
+                    >
+                      View Live Site
+                      <ArrowUpRightIcon />
+                    </a>
+                  ) : (
+                    <span className="pl soon">{project.status}</span>
+                  )}
                 </li>
               ))}
             </ul>

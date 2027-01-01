@@ -3,7 +3,9 @@ export interface Project {
   title: string;
   description: string;
   tech: string[];
-  liveUrl: string;
+  liveUrl: string | null;
+  status?: string;
+  statusShort?: string;
   repoUrl: string | null;
   featured: boolean;
   gradient: string;

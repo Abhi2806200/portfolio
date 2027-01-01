@@ -12,10 +12,17 @@ const wallOrder = ["email", "whatsapp", "github", "linkedin"] as const;
 
 const sceneData: SceneData = {
   hellos: journey.hellos,
+  role: journey.hero.role,
   email: socialLinks.email,
   jobs: [...experiences].reverse().map((job): JobRow => [`${job.start} – ${job.end}`, job.role, job.company]),
   groups: journey.skills.groups.map((group): SkillGroupRow => [group.title, group.caption, group.items]),
-  projects: projects.map((project): ProjectRow => [project.title, project.image ?? "", project.tech, project.liveUrl]),
+  projects: projects.map((project): ProjectRow => [
+    project.title,
+    project.image ?? "",
+    project.tech,
+    project.liveUrl ?? "",
+    project.liveUrl ? "View Live Site  \u2197" : (project.statusShort ?? ""),
+  ]),
   wall: journey.contact.wallTitle,
   wallLinks: [
     ...wallOrder.map((id) => {

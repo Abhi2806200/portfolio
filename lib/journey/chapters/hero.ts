@@ -15,12 +15,12 @@ export interface HeroChapter extends Chapter {
   title: THREE.Group;
 }
 
-export function buildHero(kit: Kit, group: THREE.Group): HeroChapter {
+export function buildHero(kit: Kit, group: THREE.Group, roleText: string): HeroChapter {
   const { materials: m, color: c, mobile } = kit;
 
   const first = kit.word3D("ABHISHEK", 3.1, c(0xffffff), c(0xb08a62), 0.35, 8);
   const last = kit.word3D("AGNIHOTRI", 3.1, c(0xffffff), c(0xb08a62), 0.35, 8);
-  const role = kit.word3D("SOFTWARE DEVELOPER", 1.05, c(0xffffff), c(0xd59ab0), 0.12, 4);
+  const role = kit.word3D(roleText.toUpperCase(), 1.05, c(0xffffff), c(0xd59ab0), 0.12, 4);
   const title = new THREE.Group();
   title.position.set(0, 12.5, -38);
   first.group.position.y = 2.2;

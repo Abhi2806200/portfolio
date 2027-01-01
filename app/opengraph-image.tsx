@@ -2,7 +2,7 @@ import { ImageResponse } from "next/og";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 
-export const alt = "Abhishek Agnihotri — Software Developer | React & Next.js";
+export const alt = "Abhishek Agnihotri — Full Stack Developer | React & Next.js";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -126,7 +126,6 @@ export default async function Image() {
               Agnihotri
             </div>
 
-            {/* Role line — matches hero "— Software Developer" */}
             <div
               style={{
                 display: "flex",
@@ -147,7 +146,7 @@ export default async function Image() {
                   fontFamily: "monospace",
                 }}
               >
-                Software Developer
+                Full Stack Developer
               </span>
             </div>
           </div>

@@ -1,11 +1,12 @@
 export type JobRow = [period: string, role: string, company: string];
 export type SkillGroupRow = [title: string, caption: string, items: string[]];
-export type ProjectRow = [title: string, image: string, tech: string[], url: string];
+export type ProjectRow = [title: string, image: string, tech: string[], url: string, label: string];
 export type WallIcon = "email" | "whatsapp" | "github" | "linkedin" | "resume";
 export type WallLinkRow = [label: string, href: string, icon: WallIcon];
 
 export interface SceneData {
   hellos: string[];
+  role: string;
   email: string;
   jobs: JobRow[];
   groups: SkillGroupRow[];

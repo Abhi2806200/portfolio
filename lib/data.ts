@@ -52,7 +52,7 @@ export const experiences: Experience[] = [
   {
     id: "4",
     company: "Freelance",
-    role: "Software Developer",
+    role: "Full Stack Developer",
     start: "May 2025",
     end: "Present",
     description:
@@ -76,28 +76,30 @@ export const projects: Project[] = [
     image: "/journey/img/digitalram.jpg",
   },
   {
-    id: "3",
-    title: "Deeply Nested Form",
+    id: "5",
+    title: "Postly — AI Post Generator",
     description:
-      "A React deep-dive showcasing complex form handling with dynamic nested structures, live validation, and clean state management patterns.",
-    tech: ["React", "TypeScript", "Tailwind CSS"],
-    liveUrl: "https://deeply-nested-form.vercel.app/",
+      "An AI social media post generator: describe a topic, pick a tone and get a platform-ready post for Twitter, LinkedIn, Instagram or Facebook in seconds, with accounts and a dashboard for saved posts.",
+    tech: ["Next.js", "Tailwind CSS", "AI Integration"],
+    liveUrl: "https://social-media-ai-post.vercel.app/",
     repoUrl: null,
-    featured: false,
-    gradient: "from-blue-950 via-cyan-950 to-teal-950",
-    image: "/journey/img/nestedform.jpg",
+    featured: true,
+    gradient: "from-emerald-950 via-zinc-950 to-neutral-950",
+    image: "/journey/img/postly.jpg",
   },
   {
-    id: "4",
-    title: "Three.js Experiment",
+    id: "6",
+    title: "Cozy Café Sort",
     description:
-      "Interactive 3D visualization with real-time WebGL rendering and mouse-reactive animations — an exploration of immersive browser experiences.",
-    tech: ["Three.js", "JavaScript", "WebGL"],
-    liveUrl: "https://three-js-example-nine.vercel.app/",
+      "A cozy sort puzzle game for mobile: sort the cups, win coins and decorate your café. Built with Phaser and TypeScript, packaged for Android with Capacitor, with rewarded ads, daily challenges and offline play.",
+    tech: ["Phaser", "TypeScript", "Vite", "Capacitor"],
+    liveUrl: null,
+    status: "Coming soon to Google Play",
+    statusShort: "Coming soon",
     repoUrl: null,
-    featured: false,
-    gradient: "from-purple-950 via-violet-950 to-pink-950",
-    image: "/journey/img/three.jpg",
+    featured: true,
+    gradient: "from-amber-950 via-orange-950 to-stone-950",
+    image: "/journey/img/cozycafe.jpg",
   },
 ];
 
@@ -156,8 +158,8 @@ export const socialLinks = {
 
 export const siteConfig = {
   name: "Abhishek Agnihotri",
-  title: "Abhishek Agnihotri | Software Developer — React & Next.js",
-  description: `Abhishek Agnihotri is a Software Developer with ${new Date().getFullYear() - 2021}+ years building fast, modern web apps using React, Next.js, TypeScript & AI integration. Based in India. Available for freelance projects worldwide.`,
+  title: "Abhishek Agnihotri | Full Stack Developer — React & Next.js",
+  description: `Abhishek Agnihotri is a Full Stack Developer with ${new Date().getFullYear() - 2021}+ years building fast, modern web apps using React, Next.js, TypeScript & AI integration. Based in India. Available for freelance projects worldwide.`,
   url: "https://abhishek-agnihotri.vercel.app",
   careerStartYear: 2021,
 };
@@ -186,8 +188,8 @@ export const journey: JourneyContent = {
   loaderHint: "For the best experience turn your sound on",
   hero: {
     badge: "Available for hire",
-    role: "Software Developer",
-    bio: `I build fast, modern web applications with React, Next.js, TypeScript and AI integration. ${yearsOfExperience}+ years of turning complex problems into clean, production-ready products. I also build agentic AI: AI agents with Claude, ChatGPT and Kiro. Currently open to freelance.`,
+    role: "Full Stack Developer",
+    bio: `I build fast, modern full stack web applications with React, Next.js, Node.js, TypeScript and AI integration. ${yearsOfExperience}+ years of turning complex problems into clean, production-ready products. I also build agentic AI and develop with AI agents (agentic development) using Claude, ChatGPT and Kiro. Currently open to freelance.`,
     primaryCta: "View My Work",
     secondaryCta: "Get In Touch",
     stats: [{ label: "Years Exp.", value: `${yearsOfExperience}+` }],
@@ -200,13 +202,13 @@ export const journey: JourneyContent = {
     eyebrow: "About Me",
     title: "The Story So Far",
     location: "India 🇮🇳 · Open to Freelance",
-    focus: "React & Next.js · AI Integration · Clean, Scalable Code",
+    focus: "Full Stack · Agentic Development · Clean, Scalable Code",
     lead: "I didn't start with code — I started with curiosity.",
     quote: "You be the problem — I'll be the solution.",
     paragraphs: [
       `That curiosity became a career. ${yearsOfExperience}+ years of building things that work, look right, and feel inevitable once you use them. I care deeply about the details most people scroll past — the micro-animation that makes an interaction feel alive, the architecture decision that saves a team months down the road.`,
       "I've worked across the stack — blockchain platforms at Antier Solutions, algorithmic trading bots, AI-integrated applications, and interactive 3D web experiences. The stack changes. The obsession with craft doesn't.",
-      "I also build agentic AI: AI agents and agent workflows, built with Claude, ChatGPT and Kiro.",
+      "I also build agentic AI: AI agents and agent workflows, built with Claude, ChatGPT and Kiro. And I develop with AI agents too: agentic development is now part of how I plan, write and ship code.",
       "Today I work independently, taking on freelance projects where performance, design, and intelligence need to meet in one place. If you're building something worth building, I'd like to be part of it.",
     ],
     stats: [
@@ -218,6 +220,7 @@ export const journey: JourneyContent = {
       { year: "2022", role: "Assistant Software Developer" },
       { year: "2023", role: "Frontend Developer" },
       { year: "2025", role: "Software Developer, Freelance" },
+      { year: "2026", role: "Full Stack Developer, Agentic Development" },
     ],
   },
   experience: {
@@ -256,6 +259,7 @@ export const journey: JourneyContent = {
         caption: "Artificial intelligence & automation",
         items: [
           "Agentic AI",
+          "Agentic Development",
           "AI Agents",
           "Claude",
           "ChatGPT",

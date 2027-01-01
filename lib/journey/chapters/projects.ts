@@ -23,7 +23,7 @@ interface Card extends LinkTarget {
   tiltY: number;
 }
 
-function drawCaption(kit: Kit, [title, , tech]: ProjectRow, index: number) {
+function drawCaption(kit: Kit, [title, , tech, url, label]: ProjectRow, index: number) {
   const display = kit.fonts.display;
   const body = kit.fonts.body;
   return kit.canvasTexture(
@@ -48,12 +48,12 @@ function drawCaption(kit: Kit, [title, , tech]: ProjectRow, index: number) {
         cx += width + 10;
       });
       x.font = `600 28px ${body}`;
-      const label = "View Live Site  \u2197";
+      if (!label) return;
       const labelWidth = x.measureText(label).width + 44;
-      x.fillStyle = "#c9622f";
+      x.fillStyle = url ? "#c9622f" : "rgba(91,74,62,.14)";
       roundRect(x, w - labelWidth - 40, 152, labelWidth, 62, 31);
       x.fill();
-      x.fillStyle = "#ffffff";
+      x.fillStyle = url ? "#ffffff" : "#5b4a3e";
       x.fillText(label, w - labelWidth - 18, 193);
     },
     1024,
@@ -166,7 +166,7 @@ export function buildProjects(
         false,
       );
       if (hits.length) hovered = cards.find((card) => card.hits.includes(hits[0].object)) ?? null;
-      return hovered;
+      return hovered?.url ? hovered : null;
     },
     clearHover() {
       hovered = null;

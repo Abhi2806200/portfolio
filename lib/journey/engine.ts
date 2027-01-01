@@ -228,7 +228,7 @@ export function startJourney(): Journey {
   let contact: PickableChapter | null = null;
   const steps: Array<() => void> = [
     () => {
-      const heroChapter = buildHero(kit, groups.hero);
+      const heroChapter = buildHero(kit, groups.hero, data.role);
       hero = heroChapter;
       reflectionHidden.unshift(heroChapter.sea);
       chapters.push(heroChapter);
@@ -495,7 +495,10 @@ export function startJourney(): Journey {
   };
   canvas.addEventListener(
     "click",
-    () => {
+    (event) => {
+      pointerX = (event.clientX / width) * 2 - 1;
+      pointerY = (event.clientY / height) * 2 - 1;
+      pick();
       if (hoverTarget) openUrl(hoverTarget.url);
     },
     { signal },

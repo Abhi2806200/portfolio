@@ -52,9 +52,14 @@ export function setupPage({ flat, mobile, email }: PageOptions): Page {
         return progress >= from && (progress < to || to === 1);
       }) ?? null;
     if (next === active) return;
+    const focused = document.activeElement;
+    const leftBehind = !flat && active !== null && focused instanceof HTMLElement && active.contains(focused);
     active?.classList.remove("act");
     next?.classList.add("act");
     active = next;
+    if (!leftBehind) return;
+    if (next?.id === "hero") document.getElementById("h-hero")?.focus({ preventScroll: true });
+    else focused.blur();
   };
 
   const observer = new IntersectionObserver(
@@ -77,6 +82,16 @@ export function setupPage({ flat, mobile, email }: PageOptions): Page {
     window.scrollTo({ top, behavior: flat ? "auto" : "smooth" });
   };
 
+  const main = document.getElementById("main");
+  if (!flat && main) {
+    listen(main, "focusin", (event) => {
+      if (!(event.target instanceof Element)) return;
+      const section = event.target.closest<HTMLElement>(".sec");
+      if (!section || section === active || !sceneOf(section)) return;
+      goTo(section.id);
+    });
+  }
+
   all<HTMLElement>("[data-go]").forEach((link) =>
     listen(link, "click", (event) => {
       event.preventDefault();
@@ -84,7 +99,10 @@ export function setupPage({ flat, mobile, email }: PageOptions): Page {
       if (target) goTo(target);
     }),
   );
-  listen(byId("toTop"), "click", () => goTo("hero"));
+  listen(byId("toTop"), "click", () => {
+    goTo("hero");
+    document.getElementById("h-hero")?.focus({ preventScroll: true });
+  });
 
   const status = byId("status");
   let statusTimer = 0;

@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { createAvatar } from "./actors/avatar";
 import { attachCarModel } from "./actors/car";
 import { createStreet } from "./actors/street";
-import { loadCarModel, loadEnvironment, loadModel } from "./assets";
+import { disposeModel, loadCarModel, loadEnvironment, loadModel } from "./assets";
 import { createAtmosphere } from "./atmosphere";
 import { createAmbience } from "./audio";
 import { createCameraPath, hurryEnding, keyframeValue } from "./camera";
@@ -71,13 +71,21 @@ function sceneAt(progress: number): SceneId | null {
   return found ? found[0] : null;
 }
 
+function isMobileDevice() {
+  const shortScreen = Math.min(window.screen.width, window.screen.height);
+  return shortScreen < MOBILE_WIDTH || window.innerWidth < MOBILE_WIDTH;
+}
+
 function disposeScene(scene: THREE.Scene) {
   const textures = new Set<THREE.Texture>();
   const materials = new Set<THREE.Material>();
   scene.traverse((object) => {
     if (object instanceof THREE.Light) object.shadow?.dispose();
-    if (!(object instanceof THREE.Mesh || object instanceof THREE.Points || object instanceof THREE.Sprite)) return;
+    if (!(object instanceof THREE.Mesh || object instanceof THREE.Line || object instanceof THREE.Points || object instanceof THREE.Sprite)) {
+      return;
+    }
     object.geometry.dispose();
+    if (object instanceof THREE.InstancedMesh) object.dispose();
     const list: THREE.Material[] = Array.isArray(object.material) ? object.material : [object.material];
     list.forEach((material) => materials.add(material));
   });
@@ -99,7 +107,7 @@ export function startJourney(): Journey {
   const data = readSceneData();
   const fonts = readSceneFonts(root);
   const debug = /[?&]debug=1/.test(location.search);
-  const mobile = window.innerWidth < MOBILE_WIDTH;
+  const mobile = isMobileDevice();
   const page = setupPage({ flat, mobile, email: data.email });
   const ambience = createAmbience();
   journeyStore.setControls({ goTo: page.goTo });
@@ -177,6 +185,16 @@ export function startJourney(): Journey {
   cleanups.push(paintLoaderBackground(document.getElementById("ldBg") as HTMLCanvasElement | null));
   const headModel =
     mobile && !MOBILE_BUDGET.loaderHead ? Promise.resolve(null) : loadModel("head").catch(() => null);
+  let headOwned = false;
+  let headReleased = false;
+  const releaseHead = (model: THREE.Group | null) => {
+    if (!model || headOwned || headReleased) return;
+    headReleased = true;
+    disposeModel(model);
+  };
+  cleanups.push(() => {
+    void headModel.then(releaseHead);
+  });
 
   const kit = createKit(renderer, scene, fonts, mobile);
   const atmosphere = createAtmosphere(kit);
@@ -219,7 +237,7 @@ export function startJourney(): Journey {
     },
     () => chapters.push(buildEnding(kit, groups.end)),
   ];
-  progressBar.total = steps.length + 7;
+  progressBar.total = steps.length + 4 + data.projects.length;
 
   let post: Post | null = null;
   if (!mobile) {
@@ -253,19 +271,24 @@ export function startJourney(): Journey {
     }
   };
   const loadEnv = async () => {
-    const environment = await loadEnvironment(renderer).catch(() => null);
+    const environment = await loadEnvironment(renderer, signal).catch(() => null);
     if (environment && disposed) environment.dispose();
     else if (environment) scene.environment = environment;
     tick();
   };
   const loadCar = async () => {
     const model = await loadCarModel().catch(() => null);
-    if (model && !disposed) attachCarModel(street.car, model);
+    if (model && disposed) disposeModel(model);
+    else if (model) attachCarModel(street.car, model);
     tick();
   };
   const loadAvatar = async () => {
     const model = await loadModel("avatar").catch(() => null);
-    if (!model || disposed) return;
+    if (!model) return;
+    if (disposed) {
+      disposeModel(model);
+      return;
+    }
     model.traverse((object) => {
       if (!(object instanceof THREE.Mesh)) return;
       useEnvironment(object.material as THREE.Material);
@@ -332,7 +355,11 @@ export function startJourney(): Journey {
   const showHead = async () => {
     const model = await headModel;
     const canvasEl = document.getElementById("headCv") as HTMLCanvasElement | null;
-    if (!model || started || disposed || !canvasEl) return;
+    if (!model || started || disposed || !canvasEl) {
+      releaseHead(model);
+      return;
+    }
+    headOwned = true;
     disposeHead = showLoaderHead(model, {
       canvas: canvasEl,
       loader: loaderEl,
@@ -451,6 +478,9 @@ export function startJourney(): Journey {
   let orbit: { on: boolean; theta: number; phi: number; radius: number } | null = null;
   if (debug) {
     Object.assign(window, { __dbg: { scene, camera, groups, renderer, avatar, street, dispose } });
+    cleanups.push(() => {
+      Reflect.deleteProperty(window, "__dbg");
+    });
     debugPanel.style.display = "block";
     orbit = { on: false, theta: 0, phi: 0.4, radius: 30 };
     const view = orbit;
@@ -503,6 +533,7 @@ export function startJourney(): Journey {
   let last = performance.now();
   let looping = false;
   let loaderDone = false;
+  let shadowStage = 0;
 
   const updateLoader = () => {
     const goal = Math.round((progressBar.done / progressBar.total) * 100);
@@ -585,7 +616,8 @@ export function startJourney(): Journey {
       groups[id].visible = progress >= from && progress <= to;
     });
     atmosphere.applyMood(progress);
-    cameraPath.sample(narrow ? hurryEnding(progress, MOBILE_BUDGET.endingCamera) : progress, target, look);
+    const cameraProgress = narrow ? hurryEnding(progress, MOBILE_BUDGET.endingCamera) : progress;
+    cameraPath.sample(cameraProgress, target, look);
     const ease = 1 - Math.exp(-delta * 3);
     smoothX += (pointerX - smoothX) * ease;
     smoothY += (pointerY - smoothY) * ease;
@@ -636,9 +668,16 @@ export function startJourney(): Journey {
       debugPanel.textContent = `progress ${progress.toFixed(4)}\nscroll   ${scroll.toFixed(4)}\nscene    ${sceneAt(progress) ?? "-"}\norbit    ${orbit?.on ? "on (o)" : "off (o)"}`;
     }
     atmosphere.setTime(reducedMotion ? 0 : time);
-    const frozenShadows = mobile && progress > MOBILE_BUDGET.freezeShadowsAfter;
-    if (renderer.shadowMap.autoUpdate === frozenShadows) {
-      renderer.shadowMap.autoUpdate = !frozenShadows;
+    const stage = !mobile
+      ? 0
+      : cameraProgress > MOBILE_BUDGET.recaptureShadowsAt
+        ? 2
+        : cameraProgress > MOBILE_BUDGET.freezeShadowsAfter
+          ? 1
+          : 0;
+    if (stage !== shadowStage) {
+      shadowStage = stage;
+      renderer.shadowMap.autoUpdate = stage === 0;
       renderer.shadowMap.needsUpdate = true;
     }
     render(time, delta);

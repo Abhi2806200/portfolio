@@ -4,11 +4,16 @@ import { randomBetween as rnd } from "../math";
 import type { ProjectRow } from "../sceneData";
 import type { LinkTarget, PickableChapter } from "./types";
 
-const PLACES: ReadonlyArray<readonly [number, number, number, number]> = [
-  [-11.5, 81.6, -450, 0.38],
-  [0, 82.2, -455, 0],
-  [11.5, 81.6, -450, -0.38],
-];
+const CARD_SPACING = 11.5;
+const CARD_TURN = 0.38;
+const CARD_HEIGHT = 82.2;
+const CARD_DEPTH = -455;
+
+function place(index: number, count: number): readonly [number, number, number, number] {
+  const offset = index - (count - 1) / 2;
+  const side = Math.abs(offset);
+  return [offset * CARD_SPACING, CARD_HEIGHT - side * 0.6, CARD_DEPTH + side * 5, -offset * CARD_TURN];
+}
 
 interface Card extends LinkTarget {
   inner: THREE.Group;
@@ -27,7 +32,7 @@ function drawCaption(kit: Kit, [title, , tech]: ProjectRow, index: number) {
       x.fillRect(0, 0, w, 270);
       x.fillStyle = "#c2602f";
       x.font = `300 30px ${display}, sans-serif`;
-      x.fillText(`0${index + 1}`, 40, 58);
+      x.fillText(String(index + 1).padStart(2, "0"), 40, 58);
       x.fillStyle = "#2a1e16";
       x.font = `300 60px ${display}, sans-serif`;
       x.fillText(title, 40, 128);
@@ -100,7 +105,7 @@ export function buildProjects(
   const loader = new THREE.TextureLoader();
   const rope = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 30, 4), m.white);
   const cards: Card[] = projects.map((project, index) => {
-    const [x, y, z, turn] = PLACES[index];
+    const [x, y, z, turn] = place(index, projects.length);
     const holder = new THREE.Group();
     holder.position.set(x, y, z);
     holder.rotation.y = turn;

@@ -33,7 +33,7 @@ export default function JourneySections() {
   const otherLinks = contact.links.filter((link) => link.id !== "email");
 
   return (
-    <main id="main">
+    <main id="main" tabIndex={-1}>
       <section className="sec hero" id="hero" data-scene="hero" aria-labelledby="h-hero">
         <div className="pin">
           <div className="panel">
@@ -41,7 +41,7 @@ export default function JourneySections() {
               <i></i>
               {hero.badge}
             </span>
-            <h1 id="h-hero" className="hero-h1">
+            <h1 id="h-hero" className="hero-h1" tabIndex={-1}>
               {siteConfig.name}
             </h1>
             <span className="role">{hero.role}</span>
@@ -76,26 +76,31 @@ export default function JourneySections() {
         </div>
       </section>
 
-      <section className="sec welcome" id="welcome" data-scene="welcome" aria-label={`${welcome.lines[0]} ${welcome.lines[1]}`}>
+      <section className="sec welcome" id="welcome" data-scene="welcome" aria-labelledby="h-welcome">
         <div className="pin">
-          <p className="wtxt" id="wtxt">
-            {welcome.lines.map((line, index) => (
-              <span key={line} className={index === 0 ? "wa" : "wb"}>
-                {line.split(" ").map((word, wordIndex) => (
-                  <Fragment key={word}>
-                    {wordIndex > 0 && " "}
-                    <span className="wd">{word}</span>
-                  </Fragment>
-                ))}
-              </span>
-            ))}
+          <div className="wtxt" id="wtxt">
+            <h2 className="wtitle" id="h-welcome">
+              {welcome.lines.map((line, index) => (
+                <Fragment key={line}>
+                  {index > 0 && " "}
+                  <span className={index === 0 ? "wa" : "wb"}>
+                    {line.split(" ").map((word, wordIndex) => (
+                      <Fragment key={word}>
+                        {wordIndex > 0 && " "}
+                        <span className="wd">{word}</span>
+                      </Fragment>
+                    ))}
+                  </span>
+                </Fragment>
+              ))}
+            </h2>
             <span className="wc">
               <span className="wd">
                 {welcome.hint}
                 <ChevronDownIcon />
               </span>
             </span>
-          </p>
+          </div>
         </div>
       </section>
 
@@ -105,7 +110,7 @@ export default function JourneySections() {
 
       <section className="sec about" id="about" data-scene="about" aria-labelledby="h-about">
         <div className="pin">
-          <div className="panel abcard">
+          <div className="panel abcard" tabIndex={0} role="group" aria-labelledby="h-about">
             <figure className="abph">
               <Image src="/journey/img/me.jpg" alt={siteConfig.name} width={560} height={919} />
               <figcaption>
@@ -154,7 +159,7 @@ export default function JourneySections() {
 
       <section className="sec experience" id="experience" data-scene="experience" aria-labelledby="h-xp">
         <div className="pin">
-          <div className="panel">
+          <div className="panel" tabIndex={0} role="group" aria-labelledby="h-xp">
             <span className="eyebrow">{experience.eyebrow}</span>
             <h2 id="h-xp">{experience.title}</h2>
             <p className="xmeta">{experience.meta}</p>
@@ -199,7 +204,7 @@ export default function JourneySections() {
 
       <section className="sec skills" id="skills" data-scene="skills" aria-labelledby="h-sk">
         <div className="pin">
-          <div className="panel">
+          <div className="panel" tabIndex={0} role="group" aria-labelledby="h-sk">
             <span className="eyebrow">{skills.eyebrow}</span>
             <h2 id="h-sk">{skills.title}</h2>
             <p>{skills.intro}</p>
@@ -305,10 +310,12 @@ export default function JourneySections() {
         </div>
       </section>
 
-      <section className="sec ending" id="ending" data-scene="ending" aria-label={ending.thanks}>
+      <section className="sec ending" id="ending" data-scene="ending" aria-labelledby="h-end">
         <div className="pin">
           <div className="panel">
-            <p className="thanks">{ending.thanks}</p>
+            <h2 className="thanks" id="h-end">
+              {ending.thanks}
+            </h2>
             <div className="foot">
               <p id="foot">{ending.footer}</p>
               <button type="button" id="toTop" aria-label="Scroll to top">

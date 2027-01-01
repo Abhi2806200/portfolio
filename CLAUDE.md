@@ -30,7 +30,8 @@ app/                  layout.tsx (next/font Unbounded, Inter, Sacramento as CSS 
                       html.flat or html.gl; metadata; Person and WebSite JSON-LD), page.tsx (journey-data JSON + components),
                       globals.css (artifact styles), opengraph-image, icon, apple-icon, manifest, sitemap, robots
 components/journey/   JourneyChrome (loader, Hello, Start, header; server), JourneySections (all panels from lib/data.ts),
-                      React islands (client, read journeyStore via useJourneyState): JourneyMenu (menu button + nav,
+                      React islands (client, read journeyStore via useJourneyState): JourneyFocus (inert on header, main and skip link
+                      while html.locked; focus to #h-hero after Start), LoaderStatus ("Ready" live region), JourneyMenu (menu button + nav,
                       focus, Escape, outside click, aria-current section), SoundToggle, SkipIntro (during the Hello intro),
                       JourneyStage (client: dynamic import of lib/journey/engine, startJourney() on mount, dispose() on unmount; flat
                       fallback on error), icons
@@ -75,7 +76,11 @@ Fonts: Unbounded (display), Inter (body), Sacramento (Hello). Colours live in `a
 - Car is glTF: `node scripts/optimize-car.mjs` packs the raw buffers and the three JPEG maps into one `car.glb` (19k triangles, not simplified; 1.4 MB to 776 KB), loaded by `loadCarModel()`; `normalScale` is reset to (1, 1) because GLTFLoader flips y for meshes without tangents, and `material.userData.ownEnvIntensity` keeps its envMapIntensity 0.45 when the scene sets the rest. Compared with the raw car at the same scroll position: no visible difference. `car.bin` and `c-*.jpg` are gone (source: `git show 0806df9:public/journey/model/car.bin`). The 3D payload is now 3.0 MB (ADR 0003 budget: 6 MB desktop, 3 MB mobile).
 - Start-screen head is skipped below 760px (`MOBILE_BUDGET.loaderHead: false`): the Start screen shows the city, name and Start button only. Mobile loads sky.png, car.glb and avatar.glb, about 1.5 MB (not committed yet).
 - Ending approach fixed: the dark frames around progress 0.91-0.93 had two causes. The camera flew through the contact wall (24 x 11 at z -531), so two camera keys (0.902, 0.917) now crane over it at y 13-14; and contact background buildings are random, so one could land in front of the ending facade: they now keep `CAMERA_LANE` (9) clear of x = 0. Facade windows also sit 0.03 off the wall with polygonOffset to avoid z-fighting.
-- Ending room on narrow screens (not committed yet): the room opening is landscape, so on a portrait phone it showed as a thin strip in a black facade between progress 0.93 and 0.96. Below 760px `hurryEnding()` in `camera.ts` remaps the camera progress (`MOBILE_BUDGET.endingCamera: [0.93, 0.95, 0.97]`): the camera reaches the facade at 0.95 instead of 0.97 and spends the rest inside the room. Lights and panels still follow the real progress.
+- Ending room on narrow screens: the room opening is landscape, so on a portrait phone it showed as a thin strip in a black facade between progress 0.93 and 0.96. Below 760px `hurryEnding()` in `camera.ts` remaps the camera progress (`MOBILE_BUDGET.endingCamera: [0.93, 0.95, 0.97]`): the camera reaches the facade at 0.95 instead of 0.97 and spends the rest inside the room. Lights and panels still follow the real progress.
+- Audit fixes, from quality-guard, accessibility-auditor, visual-qa-tester and performance-optimizer reports:
+  - Engine: `isMobileDevice()` in engine.ts (mobile when the screen's short side or `innerWidth` is under `MOBILE_WIDTH`, so landscape phones get the mobile setup; `narrow` stays tied to `innerWidth`). `loadEnvironment` takes the engine's AbortSignal. `disposeScene` also frees `Line`/`LineSegments` and calls `InstancedMesh.dispose()` (dispose now goes to 0 geometries after a full journey). Loader total comes from the project count; `place(index, count)` in chapters/projects.ts lays out any number of cards. `disposeModel()` in assets.ts frees glTF models that are never shown. The head canvas is hidden, not removed, and its context is lost on dispose. `window.__dbg` is deleted on dispose. Audio starts only on a user gesture. Mobile shadows are captured once more at `MOBILE_BUDGET.recaptureShadowsAt` (0.95) for the ending room.
+  - Accessibility: inactive sections use opacity and `pointer-events:none` instead of `visibility:hidden`, so Tab reaches every section; focus entering an inactive section calls `goTo` (ui.ts). When the active section changes and focus was left in the old one, focus moves to `#h-hero` (going to the hero) or is dropped. "Scroll to top" focuses `#h-hero`. Two-tone focus ring (white and dark). Accent text `#8f3f1a`, button gradient `#b4531f` to `#9c4422`; ending panel is dark glass; inactive list items are opaque with lighter brown headings. Welcome and ending have h2 headings; `#main` and `#h-hero` have `tabIndex={-1}`.
+  - Open: iPad mini (short side 744) counts as mobile; the "Ready" announcement and the Start focus are read together; mobile panels cover the 3D scene (design decision pending); camera inside the skills board at progress 0.5; performance items from the audit (shader recompile after the first frame, cache headers for /journey/*, double antialiasing on desktop, DPR cap, per-frame DOM writes, Sacramento preload).
 - Owner decisions (2027-01-01): no project counts and no "Companies" stat; experience is Antier Solutions + Freelance only; years are computed from `careerStartYear`; sound turns on when Start is pressed; the WhatsApp number is never shown as text, only linked; only `abhishek_resume.pdf` is kept.
 
 ## Conventions
@@ -89,7 +94,7 @@ Fonts: Unbounded (display), Inter (body), Sacramento (Hello). Colours live in `a
 
 ## Lint state
 
-`npm run lint`: 0 errors, 2 warnings (2027-01-01) in `app/opengraph-image.tsx` (unused disable, missing alt). `npm run type-check` and `npm run build` pass; `/` first load 109 kB.
+`npm run lint`: 0 errors, 2 warnings (2027-01-01) in `app/opengraph-image.tsx` (unused disable, missing alt). `npm run type-check` and `npm run build` pass; `/` first load 110 kB.
 
 ## Git
 

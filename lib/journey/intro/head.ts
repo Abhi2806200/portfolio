@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { disposeModel } from "../assets";
 import { LIGHT_SCALE } from "../config";
 
 interface HeadOptions {
@@ -49,6 +50,7 @@ export function showLoaderHead(model: THREE.Group, options: HeadOptions): () => 
   try {
     renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
   } catch {
+    disposeModel(model);
     return () => undefined;
   }
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
@@ -136,14 +138,10 @@ export function showLoaderHead(model: THREE.Group, options: HeadOptions): () => 
     window.removeEventListener("resize", fit);
     window.removeEventListener("pointermove", onMove);
     window.removeEventListener("touchmove", onMove);
-    model.traverse((object) => {
-      if (object instanceof THREE.Mesh) {
-        object.geometry.dispose();
-        (object.material as THREE.Material).dispose();
-      }
-    });
+    disposeModel(model);
+    renderer.forceContextLoss();
     renderer.dispose();
-    canvas.remove();
+    canvas.classList.remove("on");
   };
 
   const render = (time: number) => {

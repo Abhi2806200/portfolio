@@ -154,15 +154,28 @@ function chirp({ context, master }: Graph) {
   }
 }
 
+function hasUserActivation() {
+  return navigator.userActivation?.isActive ?? true;
+}
+
+const GESTURES = ["pointerdown", "pointerup", "keydown", "touchend"] as const;
+
 export function createAmbience(): Ambience {
   let graph: Graph | null = null;
   let on = false;
+  let waiting = false;
   let lastUpdate = 0;
   let nextChirp = 3;
+  const gestures = new AbortController();
 
-  const apply = (value: boolean) => {
-    on = value;
-    if (on && !graph) {
+  const wake = () => {
+    if (!on) return;
+    if (!hasUserActivation()) {
+      waiting = true;
+      return;
+    }
+    waiting = false;
+    if (!graph) {
       try {
         graph = createGraph();
       } catch {
@@ -170,8 +183,32 @@ export function createAmbience(): Ambience {
       }
     }
     if (!graph) return;
-    if (graph.context.state === "suspended") void graph.context.resume();
-    graph.master.gain.setTargetAtTime(on ? 0.6 : 0, graph.context.currentTime, 0.4);
+    const { context } = graph;
+    if (context.state === "suspended") {
+      context
+        .resume()
+        .then(() => {
+          if (context.state !== "running") waiting = true;
+        })
+        .catch(() => {
+          waiting = true;
+        });
+    }
+    graph.master.gain.setTargetAtTime(0.6, context.currentTime, 0.4);
+  };
+  const onGesture = () => {
+    if (on && (waiting || graph?.context.state === "suspended")) wake();
+  };
+  GESTURES.forEach((type) => window.addEventListener(type, onGesture, { capture: true, passive: true, signal: gestures.signal }));
+
+  const apply = (value: boolean) => {
+    on = value;
+    if (on) {
+      wake();
+      return;
+    }
+    waiting = false;
+    if (graph) graph.master.gain.setTargetAtTime(0, graph.context.currentTime, 0.4);
   };
   const setSound = (value: boolean) => journeyStore.update({ sound: value });
   const unsubscribe = journeyStore.subscribe(() => {
@@ -197,6 +234,7 @@ export function createAmbience(): Ambience {
   };
 
   const dispose = () => {
+    gestures.abort();
     unsubscribe();
     journeyStore.update({ sound: false });
     on = false;

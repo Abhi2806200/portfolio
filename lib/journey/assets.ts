@@ -10,6 +10,26 @@ function gltfLoader() {
   return new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
 }
 
+export function disposeModel(model: THREE.Object3D) {
+  const materials = new Set<THREE.Material>();
+  model.traverse((object) => {
+    if (!(object instanceof THREE.Mesh)) return;
+    object.geometry.dispose();
+    const list: THREE.Material[] = Array.isArray(object.material) ? object.material : [object.material];
+    list.forEach((material) => materials.add(material));
+  });
+  materials.forEach((material) => {
+    Object.values(material).forEach((value) => {
+      if (value instanceof THREE.Texture) value.dispose();
+    });
+    material.dispose();
+  });
+}
+
+function abortError() {
+  return new DOMException("Aborted", "AbortError");
+}
+
 export async function loadModel(name: string): Promise<THREE.Group> {
   const gltf = await gltfLoader().loadAsync(`${MODEL_PATH}${name}.glb`);
   gltf.scene.traverse((object) => {
@@ -44,13 +64,19 @@ export async function loadCarModel(): Promise<THREE.Group> {
   return model;
 }
 
-export async function loadEnvironment(renderer: THREE.WebGLRenderer): Promise<THREE.Texture> {
-  const response = await fetch(`${MODEL_PATH}sky.png`);
+export async function loadEnvironment(renderer: THREE.WebGLRenderer, signal: AbortSignal): Promise<THREE.Texture> {
+  const response = await fetch(`${MODEL_PATH}sky.png`, { signal });
   if (!response.ok) throw new Error("Failed to load sky.png");
-  const bitmap = await createImageBitmap(await response.blob(), {
+  const blob = await response.blob();
+  if (signal.aborted) throw abortError();
+  const bitmap = await createImageBitmap(blob, {
     premultiplyAlpha: "none",
     colorSpaceConversion: "none",
   });
+  if (signal.aborted) {
+    bitmap.close();
+    throw abortError();
+  }
   const encoded = new THREE.Texture(bitmap);
   encoded.colorSpace = THREE.NoColorSpace;
   encoded.minFilter = THREE.NearestFilter;

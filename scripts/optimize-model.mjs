@@ -115,11 +115,13 @@ const materials = header.mats.map((entry, index) => {
 
 let before = 0;
 let after = 0;
+const report = [];
 const meshes = header.meshes.map((entry, index) => {
   const source = unpackMesh(packed, entry);
   const simplified = compact(source, simplify(source));
   before += source.indices.length / 3;
   after += simplified.indices.length / 3;
+  report.push([index, source.indices.length / 3, simplified.indices.length / 3]);
   const accessor = (type, array, normalized) =>
     document.createAccessor().setType(type).setArray(array).setNormalized(normalized).setBuffer(gltfBuffer);
   const primitive = document
@@ -150,6 +152,7 @@ document.getRoot().setDefaultScene(scene);
 const io = new NodeIO()
   .registerExtensions([KHRMeshQuantization, EXTMeshoptCompression])
   .registerDependencies({ "meshopt.encoder": MeshoptEncoder });
+if (process.env.VERBOSE) console.table(report.map(([mesh, from, to]) => ({ mesh, from, to })));
 const glb = await io.writeBinary(document);
 await writeFile(`${MODEL_DIR}${name}.glb`, glb);
 console.log(

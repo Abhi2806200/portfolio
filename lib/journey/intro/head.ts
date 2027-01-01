@@ -1,5 +1,4 @@
 import * as THREE from "three";
-import { parsePackedModel } from "../assets";
 import { LIGHT_SCALE } from "../config";
 
 interface HeadOptions {
@@ -44,12 +43,10 @@ function floatNotes(canvas: HTMLCanvasElement, loader: HTMLElement) {
   }
 }
 
-export function showLoaderHead(buffer: ArrayBuffer, options: HeadOptions): () => void {
+export function showLoaderHead(model: THREE.Group, options: HeadOptions): () => void {
   const { canvas, loader, reducedMotion: reduced, isStarted } = options;
-  let model: THREE.Group;
   let renderer: THREE.WebGLRenderer;
   try {
-    model = parsePackedModel(buffer);
     renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
   } catch {
     return () => undefined;

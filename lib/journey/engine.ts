@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { createAvatar } from "./actors/avatar";
 import { attachCarModel } from "./actors/car";
 import { createStreet } from "./actors/street";
-import { fetchPackedModel, loadCarMesh, loadEnvironment, loadModel } from "./assets";
+import { loadCarMesh, loadEnvironment, loadModel } from "./assets";
 import { createAtmosphere } from "./atmosphere";
 import { createAmbience } from "./audio";
 import { createCameraPath, keyframeValue } from "./camera";
@@ -175,7 +175,7 @@ export function startJourney(): Journey {
     progressBar.done++;
   };
   cleanups.push(paintLoaderBackground(document.getElementById("ldBg") as HTMLCanvasElement | null));
-  const headModel = fetchPackedModel("head").catch(() => null);
+  const headModel = loadModel("head").catch(() => null);
 
   const kit = createKit(renderer, scene, fonts, mobile);
   const atmosphere = createAtmosphere(kit);
@@ -329,10 +329,10 @@ export function startJourney(): Journey {
   const introPath = curve(INTRO_PATH);
   const introLook = curve(INTRO_LOOK);
   const showHead = async () => {
-    const buffer = await headModel;
+    const model = await headModel;
     const canvasEl = document.getElementById("headCv") as HTMLCanvasElement | null;
-    if (!buffer || started || disposed || !canvasEl) return;
-    disposeHead = showLoaderHead(buffer, {
+    if (!model || started || disposed || !canvasEl) return;
+    disposeHead = showLoaderHead(model, {
       canvas: canvasEl,
       loader: loaderEl,
       hello: helloEl,

@@ -13,4 +13,4 @@ Keep the packed format for step A. `scripts/pack-model.py` (Python standard libr
 Until then the 3D payload stays large. Budgets: first-load JS at most 200 KB gzipped, full 3D payload at most 6 MB on desktop and 3 MB on mobile.
 
 ## Update 2027-01-01
-The avatar moved to glTF: `scripts/optimize-model.mjs` reads the packed file, simplifies each mesh with meshoptimizer (vertex colours and normals weighted, borders locked) and writes `avatar.glb` with `KHR_mesh_quantization` and `EXT_meshopt_compression`. `GLTFLoader` and `MeshoptDecoder` come from three, so no runtime dependency was added. The head and car still use the packed format.
+The avatar moved to glTF: `scripts/optimize-model.mjs` reads the packed file, simplifies each mesh with meshoptimizer (vertex colours and normals weighted, borders locked) and writes `avatar.glb` with `KHR_mesh_quantization` and `EXT_meshopt_compression`. `GLTFLoader` and `MeshoptDecoder` come from three, so no runtime dependency was added. The Start-screen head followed the same way (hair strands kept whole). Only the car still uses its own raw buffer format.

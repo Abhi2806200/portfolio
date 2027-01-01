@@ -31,6 +31,7 @@ export const MOBILE_BUDGET = {
   drawCalls: 200,
   triangles: 250_000,
   avatarShadow: false,
+  loaderHead: false,
   freezeShadowsAfter: 0.87,
 } as const;
 

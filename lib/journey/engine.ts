@@ -175,7 +175,8 @@ export function startJourney(): Journey {
     progressBar.done++;
   };
   cleanups.push(paintLoaderBackground(document.getElementById("ldBg") as HTMLCanvasElement | null));
-  const headModel = loadModel("head").catch(() => null);
+  const headModel =
+    mobile && !MOBILE_BUDGET.loaderHead ? Promise.resolve(null) : loadModel("head").catch(() => null);
 
   const kit = createKit(renderer, scene, fonts, mobile);
   const atmosphere = createAtmosphere(kit);

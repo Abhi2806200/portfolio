@@ -6,7 +6,7 @@ export interface Car {
   body: THREE.Group;
   paint: THREE.MeshStandardMaterial;
   wheels: THREE.Group[];
-  model: THREE.Mesh | null;
+  model: THREE.Object3D | null;
 }
 
 export function createCar(kit: Kit): Car {
@@ -68,7 +68,7 @@ export function createCar(kit: Kit): Car {
   return { group, body, paint, wheels, model: null };
 }
 
-export function attachCarModel(car: Car, model: THREE.Mesh) {
+export function attachCarModel(car: Car, model: THREE.Object3D) {
   car.body.children.forEach((child) => (child.visible = false));
   car.body.add(model);
   car.model = model;

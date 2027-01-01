@@ -4,19 +4,14 @@ import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.j
 import { FULLSCREEN_VERTEX, RGBE_DECODE_FRAGMENT } from "./shaders";
 
 const MODEL_PATH = "/journey/model/";
-const CAR_VERTICES = 18830;
-const CAR_INDICES = 57162;
 const CAR_SCALE = 2.05;
 
-async function fetchBuffer(file: string): Promise<ArrayBuffer> {
-  const response = await fetch(MODEL_PATH + file);
-  if (!response.ok) throw new Error(`Failed to load ${file}`);
-  return response.arrayBuffer();
+function gltfLoader() {
+  return new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
 }
 
 export async function loadModel(name: string): Promise<THREE.Group> {
-  const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
-  const gltf = await loader.loadAsync(`${MODEL_PATH}${name}.glb`);
+  const gltf = await gltfLoader().loadAsync(`${MODEL_PATH}${name}.glb`);
   gltf.scene.traverse((object) => {
     if (!(object instanceof THREE.Mesh)) return;
     const material = object.material as THREE.MeshStandardMaterial;
@@ -27,51 +22,26 @@ export async function loadModel(name: string): Promise<THREE.Group> {
   return gltf.scene;
 }
 
-function loadTexture(loader: THREE.TextureLoader, file: string, srgb: boolean): Promise<THREE.Texture> {
-  return new Promise((resolve, reject) =>
-    loader.load(
-      MODEL_PATH + file,
-      (texture) => {
-        texture.flipY = false;
-        texture.anisotropy = 8;
-        if (srgb) texture.colorSpace = THREE.SRGBColorSpace;
-        resolve(texture);
-      },
-      undefined,
-      reject,
-    ),
-  );
-}
-
-export async function loadCarMesh(): Promise<THREE.Mesh> {
-  const loader = new THREE.TextureLoader();
-  const [buffer, diffuse, orm, normal] = await Promise.all([
-    fetchBuffer("car.bin"),
-    loadTexture(loader, "c-d.jpg", true),
-    loadTexture(loader, "c-orm.jpg", false),
-    loadTexture(loader, "c-n.jpg", false),
-  ]);
-  const geometry = new THREE.BufferGeometry();
-  geometry.setAttribute("position", new THREE.BufferAttribute(new Float32Array(buffer, 0, CAR_VERTICES * 3), 3));
-  geometry.setAttribute("normal", new THREE.BufferAttribute(new Float32Array(buffer, CAR_VERTICES * 12, CAR_VERTICES * 3), 3));
-  geometry.setAttribute("uv", new THREE.BufferAttribute(new Float32Array(buffer, CAR_VERTICES * 24, CAR_VERTICES * 2), 2));
-  geometry.setIndex(new THREE.BufferAttribute(new Uint32Array(buffer, CAR_VERTICES * 32, CAR_INDICES), 1));
-  const material = new THREE.MeshStandardMaterial({
-    map: diffuse,
-    aoMap: orm,
-    roughnessMap: orm,
-    metalnessMap: orm,
-    normalMap: normal,
-    envMapIntensity: 0.45,
-    color: new THREE.Color(0.78, 0.78, 0.78),
+export async function loadCarModel(): Promise<THREE.Group> {
+  const gltf = await gltfLoader().loadAsync(`${MODEL_PATH}car.glb`);
+  gltf.scene.traverse((object) => {
+    if (!(object instanceof THREE.Mesh)) return;
+    const material = object.material as THREE.MeshStandardMaterial;
+    material.envMapIntensity = 0.45;
+    material.normalScale.set(1, 1);
+    material.userData.ownEnvIntensity = true;
+    [material.map, material.normalMap, material.aoMap, material.roughnessMap].forEach((texture) => {
+      if (texture) texture.anisotropy = 8;
+    });
+    object.castShadow = true;
+    object.receiveShadow = true;
   });
-  const mesh = new THREE.Mesh(geometry, material);
-  mesh.scale.setScalar(CAR_SCALE);
-  mesh.position.y = 0.315 * CAR_SCALE;
-  mesh.rotation.y = Math.PI;
-  mesh.castShadow = true;
-  mesh.receiveShadow = true;
-  return mesh;
+  const model = new THREE.Group();
+  model.add(gltf.scene);
+  model.scale.setScalar(CAR_SCALE);
+  model.position.y = 0.315 * CAR_SCALE;
+  model.rotation.y = Math.PI;
+  return model;
 }
 
 export async function loadEnvironment(renderer: THREE.WebGLRenderer): Promise<THREE.Texture> {

@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { createAvatar } from "./actors/avatar";
 import { attachCarModel } from "./actors/car";
 import { createStreet } from "./actors/street";
-import { loadCarMesh, loadEnvironment, loadModel } from "./assets";
+import { loadCarModel, loadEnvironment, loadModel } from "./assets";
 import { createAtmosphere } from "./atmosphere";
 import { createAmbience } from "./audio";
 import { createCameraPath, keyframeValue } from "./camera";
@@ -258,7 +258,7 @@ export function startJourney(): Journey {
     tick();
   };
   const loadCar = async () => {
-    const model = await loadCarMesh().catch(() => null);
+    const model = await loadCarModel().catch(() => null);
     if (model && !disposed) attachCarModel(street.car, model);
     tick();
   };
@@ -308,7 +308,7 @@ export function startJourney(): Journey {
     scene.traverse((object) => {
       if (!(object instanceof THREE.Mesh) || !(object.material instanceof THREE.MeshStandardMaterial)) return;
       useEnvironment(object.material);
-      if (object !== street.car.model) object.material.envMapIntensity = object.material === kit.materials.sea ? 0.8 : 0.16;
+      if (!object.material.userData.ownEnvIntensity) object.material.envMapIntensity = object.material === kit.materials.sea ? 0.8 : 0.16;
     });
     built = true;
     resize();

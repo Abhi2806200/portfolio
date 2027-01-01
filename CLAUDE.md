@@ -21,7 +21,7 @@ Personal portfolio site (Next.js), branch `design_change`. The home page is the 
 
 ## Stack
 
-Next.js 15.5 (App Router) · React 19 · TypeScript (strict) · Tailwind CSS 3.4 (only `@tailwind utilities`, no preflight) · three 0.170 (loaded with a dynamic import in `JourneyStage` and handed to `world.js` as `window.THREE`) · `clsx` + `tailwind-merge`. Deployed on Vercel (`vercel.json`).
+Next.js 15.5 (App Router) · React 19 · TypeScript (strict) · Tailwind CSS 3.4 (only `@tailwind utilities`, no preflight) · three 0.170 (imported by `lib/journey/*`, which `JourneyStage` loads with a dynamic import) · `clsx` + `tailwind-merge`. Deployed on Vercel (`vercel.json`).
 
 ## Structure
 
@@ -30,11 +30,16 @@ app/                  layout.tsx (next/font Unbounded, Inter, Sacramento as CSS 
                       html.flat or html.gl; metadata; Person and WebSite JSON-LD), page.tsx (journey-data JSON + components),
                       globals.css (artifact styles), opengraph-image, icon, apple-icon, manifest, sitemap, robots
 components/journey/   JourneyChrome (loader, Hello, Start, header, menu), JourneySections (all panels from lib/data.ts),
-                      JourneyStage (client: imports three 0.170, sets window.THREE, then loads /journey/world.js once), icons
+                      JourneyStage (client: dynamic import of lib/journey/world and startJourney() once; flat fallback on error), icons
 lib/data.ts           All content: siteConfig, socialLinks, experiences, projects, skills, journey, yearsOfExperience, resumeUrl
+lib/journey/          Engine (ADR 0002, step B2 in progress): world.js (remaining legacy engine, ESLint-ignored, being split),
+                      config.ts (JOURNEY ranges, camera keys, moods, light constants), sceneData.ts (SceneData type shared
+                      with app/page.tsx, readers for data and fonts), ui.ts (section sizes, active section, menu, navigation,
+                      copy email), audio.ts (ambience), post.ts (bloom, god rays, DOF, sea reflection), assets.ts (packed
+                      models, car, RGBE sky to PMREM), shaders.ts, math.ts, dom.ts
 lib/utils.ts          cn()
 types/index.ts        Shared types (JourneyContent and friends)
-public/journey/       world.js (legacy artifact script, ESLint-ignored), img/, tex/, model/ (avatar.bin, head.bin, car.bin,
+public/journey/       img/, tex/, model/ (avatar.bin, head.bin, car.bin,
                       car textures, sky.png)
 public/assets/        abhishek_resume.pdf, heroImage.png (OG image and JSON-LD)
 scripts/pack-model.py GLB to packed .bin converter (stdlib): python3 -I scripts/pack-model.py in.glb out.bin
@@ -49,7 +54,8 @@ Fonts: Unbounded (display), Inter (body), Sacramento (Hello). Colours live in `a
 - Chapters: Hero → Welcome → About → Experience → Skills → Projects → Contact → Ending room; iPhone-style Hello intro, Start button, cinematic camera intro; scrolling past the end fades and loops to the top.
 - Step A is done: `world.js` is the artifact script with content read from `#journey-data` (hellos, email, jobs, skill groups, projects, contact wall), font names read from the next/font CSS variables, and asset paths under `/journey/`.
 - Step B1 is done (not committed yet): `world.js` runs on three 0.170. Fixes, each checked against step A by measuring the post-processing render target: `ColorManagement.enabled=false`; `outputColorSpace`/`colorSpace` instead of encodings; every light intensity × π (`LI`) and point-light decay 1 (`PD`) to match the legacy falloff; `sky.png` (RGBE) decoded on the GPU into a HalfFloat target before PMREM; `samples:4` render target instead of WebGLMultisampleRenderTarget; `capabilities.isWebGL2` check removed (post-processing was silently off); `uv2` removed; standard materials get `envMap` set explicitly because since r163 `envMapIntensity` is ignored for `scene.environment`. The pre-paint check now requires WebGL2.
-- Next: step B2 (TypeScript modules in `lib/journey/`, ADR 0002), then React islands (menu, sound, intro, skip intro), then glTF + meshopt and mobile budgets.
+- Step B2 in progress (not committed): the script moved to `lib/journey/world.js` as an ES module that imports `three`; config, scene data, page UI, audio, post-processing and asset loading are TypeScript modules. Still in `world.js`: loader (background, head, hello), scene and chapter builds, camera curves and moods, the frame loop. Left for B2: split those into `camera.ts`, `chapters/*`, `engine.ts` with `dispose()`, a `store.ts`, convert the rest to TS and drop the ESLint ignore. The `.txt` model fallback is gone (only `.bin`).
+- Then: React islands (menu, sound, intro, skip intro), glTF + meshopt and mobile budgets.
 - Owner decisions (2027-01-01): no project counts and no "Companies" stat; experience is Antier Solutions + Freelance only; years are computed from `careerStartYear`; sound turns on when Start is pressed; the WhatsApp number is never shown as text, only linked; only `abhishek_resume.pdf` is kept.
 
 ## Conventions
@@ -63,7 +69,7 @@ Fonts: Unbounded (display), Inter (body), Sacramento (Hello). Colours live in `a
 
 ## Lint state
 
-`npm run lint`: 0 errors, 2 warnings (2027-01-01) in `app/opengraph-image.tsx` (unused disable, missing alt). `public/journey/**` is ignored until step B. `npm run type-check` and `npm run build` pass; `/` first load 108 kB.
+`npm run lint`: 0 errors, 2 warnings (2027-01-01) in `app/opengraph-image.tsx` (unused disable, missing alt). `lib/journey/world.js` is ignored until step B2 finishes. `npm run type-check` and `npm run build` pass; `/` first load 108 kB.
 
 ## Git
 

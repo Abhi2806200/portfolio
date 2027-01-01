@@ -43,15 +43,17 @@ lib/journey/          Engine (ADR 0002): engine.ts (startJourney() returns { dis
                       canvas textures), atmosphere.ts (sky, sun, hemisphere light, moods, fog), camera.ts (camera path),
                       shaders.ts, math.ts, dom.ts
 lib/journey/intro/    background (loader city canvas), hello (Hello sequence, abortable), head (3D head on the Start screen)
-lib/journey/actors/   avatar (built figure + packed model), car, street (hero car, dust, traffic, birds)
+lib/journey/actors/   avatar (built figure + glTF model), car, street (hero car, dust, traffic, birds)
 lib/journey/chapters/ hero, tunnel, about, experience, skills, link, projects, contact, ending: build(kit, group, ...)
                       returns { update(frame) }; projects and contact also pick(ray) for hover and click; types.ts (Frame)
 lib/utils.ts          cn()
 types/index.ts        Shared types (JourneyContent and friends)
-public/journey/       img/, tex/, model/ (avatar.bin, head.bin, car.bin,
+public/journey/       img/, tex/, model/ (avatar.glb, head.bin, car.bin,
                       car textures, sky.png)
 public/assets/        abhishek_resume.pdf, heroImage.png (OG image and JSON-LD)
 scripts/pack-model.py GLB to packed .bin converter (stdlib): python3 -I scripts/pack-model.py in.glb out.bin
+scripts/optimize-model.mjs  packed .bin to simplified GLB (meshoptimizer simplifyWithAttributes keeps vertex colours and
+                      normals, LockBorder; KHR_mesh_quantization + EXT_meshopt_compression): npm run model:optimize -- <name> [ratio] [error]
 docs/adr/             0001 two-step port, 0002 engine modules and store, 0003 model format
 ```
 
@@ -65,8 +67,9 @@ Fonts: Unbounded (display), Inter (body), Sacramento (Hello). Colours live in `a
 - Step B1 is done: the engine runs on three 0.170. Fixes, each checked against step A by measuring the post-processing render target: `ColorManagement.enabled=false`; `outputColorSpace`/`colorSpace` instead of encodings; every light intensity × π (`LIGHT_SCALE`) and point-light decay 1 (`POINT_DECAY`) to match the legacy falloff; `sky.png` (RGBE) decoded on the GPU into a HalfFloat target before PMREM; `samples:4` render target instead of WebGLMultisampleRenderTarget; `capabilities.isWebGL2` check removed (post-processing was silently off); `uv2` removed; standard materials get `envMap` set explicitly because since r163 `envMapIntensity` is ignored for `scene.environment`. The pre-paint check now requires WebGL2.
 - Step B2 is done: `world.js` is gone; the whole engine is strict TypeScript in `lib/journey/` with no ESLint ignore. `dispose()` cancels the frame, timers and listeners (one AbortController), closes audio, and frees geometries, materials, textures, shadow maps and the renderer (checked with `renderer.info`: 240 geometries to 0, 43 textures to 1). The `.txt` model fallback and the `?debug=1` curve lines are gone.
 - React islands are done: menu, sound and skip intro are client components over `journeyStore`; the engine registers `goTo` and `skipIntro`. Menu focus now moves into the menu (`.menu.open` switches visibility at once). Islands avoid `cn()` to keep `tailwind-merge` out of the first load.
-- Mobile budget (not committed yet), `MOBILE_BUDGET` in `config.ts`: at most 200 draw calls and 250k triangles per frame below 760px (measured with `renderer.info` at 375x812 across the journey: max 178 calls, 236k triangles, down from ~480 calls and ~420k). How: 3D letters are two meshes per letter (front + merged side layers via `kit.layerStack`) with `forceSinglePass` glyph materials (also on desktop); ending-room books are one `InstancedMesh` (polygonOffset keeps them in front of the coplanar shelf face); on mobile the avatar model casts no shadow and the shadow map stops updating after progress 0.87 (toggling `castShadow` would recompile shaders). Already in place: pixel ratio 1 and no post-processing on mobile.
-- Next: glTF + meshopt for the avatar (187k triangles, the largest remaining cost; needs gltf-transform, ask before downloading).
+- Mobile budget, `MOBILE_BUDGET` in `config.ts`: at most 200 draw calls and 250k triangles per frame below 760px (measured with `renderer.info` at 375x812 across the journey: max 178 calls, 236k triangles, down from ~480 calls and ~420k). How: 3D letters are two meshes per letter (front + merged side layers via `kit.layerStack`) with `forceSinglePass` glyph materials (also on desktop); ending-room books are one `InstancedMesh` (polygonOffset keeps them in front of the coplanar shelf face); on mobile the avatar model casts no shadow and the shadow map stops updating after progress 0.87 (toggling `castShadow` would recompile shaders). Already in place: pixel ratio 1 and no post-processing on mobile.
+- Avatar is glTF (not committed yet): `avatar.glb` made with `npm run model:optimize -- avatar 0.3 0.01` (187k to 60k triangles, 2.2 MB to 380 KB, 300 KB gzipped), loaded by `loadModel()` in `assets.ts` with three's `GLTFLoader` + `MeshoptDecoder` (engine chunk only). Close-up compared with the packed model: no visible difference. `avatar.bin` was deleted; its source is in git history (`git show 5e1e0f8:public/journey/model/avatar.bin`). Dev dependencies added with owner approval: `@gltf-transform/core` and `@gltf-transform/extensions` 4.5.1, `meshoptimizer` 1.3.0 (not `@gltf-transform/functions`, which pulls `sharp`).
+- Next: the Start-screen head (`head.bin`, 4.9 MB, 330k triangles) the same way; the 3D payload is about 7 MB against the ADR 0003 budget of 6 MB desktop and 3 MB mobile.
 - Owner decisions (2027-01-01): no project counts and no "Companies" stat; experience is Antier Solutions + Freelance only; years are computed from `careerStartYear`; sound turns on when Start is pressed; the WhatsApp number is never shown as text, only linked; only `abhishek_resume.pdf` is kept.
 
 ## Conventions

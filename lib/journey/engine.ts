@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { createAvatar } from "./actors/avatar";
 import { attachCarModel } from "./actors/car";
 import { createStreet } from "./actors/street";
-import { loadCarMesh, loadEnvironment, loadPackedModel, fetchPackedModel } from "./assets";
+import { fetchPackedModel, loadCarMesh, loadEnvironment, loadModel } from "./assets";
 import { createAtmosphere } from "./atmosphere";
 import { createAmbience } from "./audio";
 import { createCameraPath, keyframeValue } from "./camera";
@@ -263,7 +263,7 @@ export function startJourney(): Journey {
     tick();
   };
   const loadAvatar = async () => {
-    const model = await loadPackedModel("avatar").catch(() => null);
+    const model = await loadModel("avatar").catch(() => null);
     if (!model || disposed) return;
     model.traverse((object) => {
       if (!(object instanceof THREE.Mesh)) return;

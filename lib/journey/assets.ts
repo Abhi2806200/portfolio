@@ -1,4 +1,6 @@
 import * as THREE from "three";
+import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
+import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
 import { FULLSCREEN_VERTEX, RGBE_DECODE_FRAGMENT } from "./shaders";
 
 const MODEL_PATH = "/journey/model/";
@@ -124,8 +126,17 @@ export function parsePackedModel(buffer: ArrayBuffer): THREE.Group {
   return root;
 }
 
-export async function loadPackedModel(name: string): Promise<THREE.Group> {
-  return parsePackedModel(await fetchPackedModel(name));
+export async function loadModel(name: string): Promise<THREE.Group> {
+  const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+  const gltf = await loader.loadAsync(`${MODEL_PATH}${name}.glb`);
+  gltf.scene.traverse((object) => {
+    if (!(object instanceof THREE.Mesh)) return;
+    const material = object.material as THREE.MeshStandardMaterial;
+    material.envMapIntensity = 0.5;
+    object.castShadow = !material.transparent;
+    object.receiveShadow = true;
+  });
+  return gltf.scene;
 }
 
 function loadTexture(loader: THREE.TextureLoader, file: string, srgb: boolean): Promise<THREE.Texture> {

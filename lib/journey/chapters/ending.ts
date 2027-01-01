@@ -190,12 +190,18 @@ export function buildEnding(kit: Kit, group: THREE.Group): Chapter {
   for (let x = -19; x <= 19; x += 4.2) {
     for (let y = 1.6; y < 24; y += 3.6) {
       if (Math.abs(x) < 2 && y > 5 && y < 11) continue;
-      windows.push([x, y, FACADE_Z + 0.31, 1.6, 1.8, 0.02, Math.random() < 0.25 ? 1 : 0.25]);
+      windows.push([x, y, FACADE_Z + 0.33, 1.6, 1.8, 0.02, Math.random() < 0.25 ? 1 : 0.25]);
     }
   }
   const windowMesh = new THREE.InstancedMesh(
     kit.box,
-    new THREE.MeshBasicMaterial({ color: 0xffffff, toneMapped: false }),
+    new THREE.MeshBasicMaterial({
+      color: 0xffffff,
+      toneMapped: false,
+      polygonOffset: true,
+      polygonOffsetFactor: -1,
+      polygonOffsetUnits: -1,
+    }),
     windows.length,
   );
   const dummy = new THREE.Object3D();

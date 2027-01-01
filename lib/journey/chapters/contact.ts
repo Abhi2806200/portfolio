@@ -4,6 +4,8 @@ import { randomBetween as rnd } from "../math";
 import type { WallIcon, WallLinkRow } from "../sceneData";
 import type { LinkTarget, PickableChapter } from "./types";
 
+const CAMERA_LANE = 9;
+
 const ICON_PATHS: Record<WallIcon, string> = {
   email: "M4 6h16v12H4zM4 7l8 6 8-6",
   whatsapp: "M12 3.5a8.5 8.5 0 00-7.3 12.8L3.5 20.5l4.3-1.1A8.5 8.5 0 1012 3.5z",
@@ -55,11 +57,14 @@ export function buildContact(kit: Kit, group: THREE.Group, title: string, links:
   const buildings: number[][] = [];
   for (let i = 0; i < (mobile ? 18 : 34); i++) {
     const angle = rnd(0, Math.PI);
+    const width = rnd(6, 10);
+    const x = Math.cos(angle) * rnd(30, 56);
+    const clear = CAMERA_LANE + width / 2;
     buildings.push([
-      Math.cos(angle) * rnd(30, 56),
+      Math.abs(x) < clear ? Math.sign(x || 1) * clear : x,
       0,
       -536 - Math.sin(angle) * rnd(8, 18),
-      rnd(6, 10),
+      width,
       rnd(6, 16),
       rnd(6, 10),
       rnd(0, 1),

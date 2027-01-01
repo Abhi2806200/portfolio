@@ -197,6 +197,7 @@ export function createAmbience(button: HTMLButtonElement): Ambience {
 
   const dispose = () => {
     button.removeEventListener("click", toggle);
+    setSound(false);
     if (!graph) return;
     graph.sources.forEach((source) => {
       try {

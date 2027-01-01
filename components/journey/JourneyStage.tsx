@@ -2,8 +2,6 @@
 
 import { useEffect } from "react";
 
-let booted = false;
-
 function fallBackToFlat() {
   document.documentElement.classList.add("flat");
   document.documentElement.classList.remove("locked", "gl");
@@ -11,11 +9,18 @@ function fallBackToFlat() {
 
 export default function JourneyStage() {
   useEffect(() => {
-    if (booted) return;
-    booted = true;
-    import("@/lib/journey/world")
-      .then(({ startJourney }) => startJourney())
+    let cancelled = false;
+    let dispose: (() => void) | null = null;
+    import("@/lib/journey/engine")
+      .then(({ startJourney }) => {
+        if (cancelled) return;
+        dispose = startJourney().dispose;
+      })
       .catch(fallBackToFlat);
+    return () => {
+      cancelled = true;
+      dispose?.();
+    };
   }, []);
 
   return null;

@@ -4,12 +4,14 @@ export interface Frame {
   time: number;
   delta: number;
   progress: number;
+  scroll: number;
   camera: THREE.PerspectiveCamera;
   cameraTarget: THREE.Vector3;
   pointer: { x: number; y: number };
   hover: boolean;
   reducedMotion: boolean;
   horizon: THREE.Color;
+  ground: THREE.Color;
   postProcessing: boolean;
 }
 

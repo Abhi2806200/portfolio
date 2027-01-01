@@ -11,6 +11,7 @@ import {
   MailIcon,
   WhatsAppIcon,
 } from "@/components/journey/icons";
+import SectionSheet from "@/components/journey/SectionSheet";
 
 const typeLabel: Record<Experience["type"], string> = {
   "full-time": "Full-time",
@@ -27,8 +28,10 @@ const contactIcon: Record<ContactLink["id"], ComponentType> = {
 
 const jobsNewestFirst = [...experiences].reverse();
 
+const projectsHeading = "Projects";
+
 export default function JourneySections() {
-  const { hero, welcome, about, experience, skills, projectsIntro, contact, ending } = journey;
+  const { hero, welcome, about, experience, skills, projectsIntro, contact, sheet, ending } = journey;
   const email = contact.links.find((link) => link.id === "email");
   const otherLinks = contact.links.filter((link) => link.id !== "email");
 
@@ -36,7 +39,7 @@ export default function JourneySections() {
     <main id="main" tabIndex={-1}>
       <section className="sec hero" id="hero" data-scene="hero" aria-labelledby="h-hero">
         <div className="pin">
-          <div className="panel">
+          <SectionSheet sectionId="hero" labelledBy="h-hero" heading={siteConfig.name} labels={sheet}>
             <span className="badge">
               <i></i>
               {hero.badge}
@@ -54,7 +57,7 @@ export default function JourneySections() {
                 {hero.secondaryCta}
               </a>
             </div>
-            <div className="hfoot">
+            <div className="hfoot more">
               <dl className="hstat">
                 {hero.stats.map((stat) => (
                   <div key={stat.label}>
@@ -72,7 +75,7 @@ export default function JourneySections() {
                 </a>
               </div>
             </div>
-          </div>
+          </SectionSheet>
         </div>
       </section>
 
@@ -110,7 +113,7 @@ export default function JourneySections() {
 
       <section className="sec about" id="about" data-scene="about" aria-labelledby="h-about">
         <div className="pin">
-          <div className="panel abcard" tabIndex={0} role="group" aria-labelledby="h-about">
+          <SectionSheet sectionId="about" labelledBy="h-about" heading={about.title} labels={sheet} className="abcard">
             <figure className="abph">
               <Image src="/journey/img/me.jpg" alt={siteConfig.name} width={560} height={919} />
               <figcaption>
@@ -123,8 +126,8 @@ export default function JourneySections() {
               <span className="eyebrow">{about.eyebrow}</span>
               <h2 id="h-about">{about.title}</h2>
               <p className="lead">{about.lead}</p>
-              <p className="quote">“{about.quote}”</p>
-              <div className="abcols">
+              <p className="quote more">“{about.quote}”</p>
+              <div className="abcols more">
                 <div>
                   {about.paragraphs.slice(0, 2).map((text) => (
                     <p key={text}>{text}</p>
@@ -136,7 +139,7 @@ export default function JourneySections() {
                   ))}
                 </div>
               </div>
-              <dl className="abst">
+              <dl className="abst more">
                 {about.stats.map((stat) => (
                   <div key={stat.label}>
                     <dt>{stat.label}</dt>
@@ -144,7 +147,7 @@ export default function JourneySections() {
                   </div>
                 ))}
               </dl>
-              <ol className="abtl" aria-label="Journey">
+              <ol className="abtl more" aria-label="Journey">
                 {about.timeline.map((item, index) => (
                   <li key={item.year} className={index === about.timeline.length - 1 ? "now" : undefined}>
                     <b>{item.year}</b>
@@ -153,18 +156,18 @@ export default function JourneySections() {
                 ))}
               </ol>
             </div>
-          </div>
+          </SectionSheet>
         </div>
       </section>
 
       <section className="sec experience" id="experience" data-scene="experience" aria-labelledby="h-xp">
         <div className="pin">
-          <div className="panel" tabIndex={0} role="group" aria-labelledby="h-xp">
+          <SectionSheet sectionId="experience" labelledBy="h-xp" heading={experience.title} labels={sheet}>
             <span className="eyebrow">{experience.eyebrow}</span>
             <h2 id="h-xp">{experience.title}</h2>
-            <p className="xmeta">{experience.meta}</p>
+            <p className="xmeta more">{experience.meta}</p>
             <div className="route">
-              <div className="rail" aria-hidden="true">
+              <div className="rail more" aria-hidden="true">
                 <svg className="rcar" id="rcar" viewBox="0 0 20 34">
                   <rect x="2" y="2" width="16" height="30" rx="6" fill="#e9573f" />
                   <rect x="4.5" y="9" width="11" height="6" rx="2" fill="#1b2333" />
@@ -187,7 +190,7 @@ export default function JourneySections() {
                         <span className="here">↑ You are here</span>
                       </>
                     )}
-                    <span className="jd">
+                    <span className="jd more">
                       {job.description}
                       <br />
                       {job.current && <span className="tag">Current</span>}
@@ -197,17 +200,17 @@ export default function JourneySections() {
                 ))}
               </ol>
             </div>
-            <p className="began">{experience.began}</p>
-          </div>
+            <p className="began more">{experience.began}</p>
+          </SectionSheet>
         </div>
       </section>
 
       <section className="sec skills" id="skills" data-scene="skills" aria-labelledby="h-sk">
         <div className="pin">
-          <div className="panel" tabIndex={0} role="group" aria-labelledby="h-sk">
+          <SectionSheet sectionId="skills" labelledBy="h-sk" heading={skills.title} labels={sheet}>
             <span className="eyebrow">{skills.eyebrow}</span>
             <h2 id="h-sk">{skills.title}</h2>
-            <p>{skills.intro}</p>
+            <p className="more">{skills.intro}</p>
             <ul className="groups" id="groups">
               {skills.groups.map((group) => (
                 <li key={group.title}>
@@ -221,27 +224,27 @@ export default function JourneySections() {
                 </li>
               ))}
             </ul>
-          </div>
+          </SectionSheet>
         </div>
       </section>
 
       <section className="sec projects" id="projects" data-scene="projects" aria-labelledby="h-pr">
         <div className="pin">
-          <div className="panel">
+          <SectionSheet sectionId="projects" labelledBy="h-pr" heading={projectsHeading} labels={sheet}>
             <h2 id="h-pr" className="sr">
-              Projects
+              {projectsHeading}
             </h2>
             <div className="phead">
               <b>{projectsIntro.title}</b>
-              <span>{projectsIntro.text}</span>
+              <span className="more">{projectsIntro.text}</span>
             </div>
             <ul className="plist">
               {projects.map((project, index) => (
                 <li key={project.id}>
-                  <span className="pn">{String(index + 1).padStart(2, "0")}</span>
+                  <span className="pn more">{String(index + 1).padStart(2, "0")}</span>
                   <h3>{project.title}</h3>
-                  <p className="pd">{project.description}</p>
-                  <ul className="pt">
+                  <p className="pd more">{project.description}</p>
+                  <ul className="pt more">
                     {project.tech.map((tech) => (
                       <li key={tech}>{tech}</li>
                     ))}
@@ -259,16 +262,16 @@ export default function JourneySections() {
                 </li>
               ))}
             </ul>
-          </div>
+          </SectionSheet>
         </div>
       </section>
 
       <section className="sec contact" id="contact" data-scene="contact" aria-labelledby="h-ct">
         <div className="pin">
-          <div className="panel">
+          <SectionSheet sectionId="contact" labelledBy="h-ct" heading={contact.title} labels={sheet}>
             <span className="eyebrow">{contact.eyebrow}</span>
             <h2 id="h-ct">{contact.title}</h2>
-            <p>{contact.text}</p>
+            <p className="more">{contact.text}</p>
             <ul className="ctl">
               {email && (
                 <li>
@@ -276,8 +279,8 @@ export default function JourneySections() {
                     <MailIcon />
                     <span>
                       <small>{email.label}</small>
-                      <b>{email.caption}</b>
-                      <small>Click to copy</small>
+                      <b className="more">{email.caption}</b>
+                      <small className="more">Click to copy</small>
                     </span>
                   </button>
                 </li>
@@ -295,7 +298,7 @@ export default function JourneySections() {
                       <Icon />
                       <span>
                         <b>{link.label}</b>
-                        <small>{link.caption}</small>
+                        <small className="more">{link.caption}</small>
                       </span>
                     </a>
                   </li>
@@ -306,7 +309,7 @@ export default function JourneySections() {
             <a className="btn pri" href={resumeUrl} target="_blank" rel="noopener noreferrer">
               {contact.resumeCta}
             </a>
-          </div>
+          </SectionSheet>
         </div>
       </section>
 

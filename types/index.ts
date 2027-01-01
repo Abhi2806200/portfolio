@@ -112,6 +112,11 @@ export interface JourneyContent {
     links: ContactLink[];
     resumeCta: string;
   };
+  sheet: {
+    more: string;
+    less: string;
+    about: string;
+  };
   ending: {
     thanks: string;
     footer: string;

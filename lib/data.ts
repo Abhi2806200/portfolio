@@ -9,9 +9,9 @@ import type {
 export const navItems: NavItem[] = [
   { id: 1, label: "Home", href: "#hero" },
   { id: 2, label: "About", href: "#about" },
-  { id: 3, label: "Projects", href: "#projects" },
-  { id: 4, label: "Experience", href: "#experience" },
-  { id: 5, label: "Skills", href: "#skills" },
+  { id: 3, label: "Experience", href: "#experience" },
+  { id: 4, label: "Skills", href: "#skills" },
+  { id: 5, label: "Projects", href: "#projects" },
   { id: 6, label: "Contact", href: "#contact" },
 ];
 
@@ -304,6 +304,11 @@ export const journey: JourneyContent = {
       },
     ],
     resumeCta: "Download Resume ↓",
+  },
+  sheet: {
+    more: "More",
+    less: "Less",
+    about: "about",
   },
   ending: {
     thanks: "Thank you for visiting",

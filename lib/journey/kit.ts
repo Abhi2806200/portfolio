@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import type { SceneFonts } from "./sceneData";
 import {
   SURFACE_FRAGMENT_HEAD,
@@ -75,6 +76,8 @@ export interface Kit {
     parent: THREE.Object3D,
   ): THREE.Mesh;
   letter(char: string): Letter;
+  glyphMaterial(texture: THREE.Texture, color: THREE.Color): THREE.MeshBasicMaterial;
+  layerStack(size: number, offsets: readonly number[], lift?: number): THREE.BufferGeometry;
   word3D(
     text: string,
     size: number,
@@ -251,6 +254,29 @@ export function createKit(
   box.translate(0, 0.5, 0);
   const facadePalette = ["#ffffff", "#f4ece0", "#e9eef2", "#f6eadb", "#eef0ea", "#f2e4d2"].map(toLinear);
 
+  const glyphMaterial = (texture: THREE.Texture, color: THREE.Color) =>
+    new THREE.MeshBasicMaterial({
+      map: texture,
+      color,
+      transparent: true,
+      alphaTest: 0.35,
+      depthWrite: true,
+      fog: true,
+      toneMapped: false,
+      side: THREE.DoubleSide,
+      forceSinglePass: true,
+    });
+  const stacks = new Map<string, THREE.BufferGeometry>();
+  const layerStack = (size: number, offsets: readonly number[], lift = 0) => {
+    const key = `${size}|${lift}|${offsets.join(",")}`;
+    const cached = stacks.get(key);
+    if (cached) return cached;
+    const planes = offsets.map((z) => new THREE.PlaneGeometry(size, size).translate(0, lift, z));
+    const merged = planes.length === 1 ? planes[0] : mergeGeometries(planes);
+    if (merged !== planes[0]) planes.forEach((plane) => plane.dispose());
+    stacks.set(key, track(merged));
+    return merged;
+  };
   const letters = new Map<string, Letter>();
   const displayFont = fonts.display;
   const measure = context2d(document.createElement("canvas"));
@@ -320,6 +346,8 @@ export function createKit(
       return mesh;
     },
     letter,
+    glyphMaterial,
+    layerStack,
     word3D(text, size, front, side, depth = 0.25, layers = 7) {
       const group = new THREE.Group();
       const groups: THREE.Group[] = [];
@@ -331,27 +359,14 @@ export function createKit(
         return item;
       });
       const width = cursor - size * 0.08;
+      const offsets = Array.from({ length: layers - 1 }, (_, k) => (k / (layers - 1)) * depth);
+      const sideGeometry = layerStack(size, offsets);
+      const frontGeometry = layerStack(size, [depth]);
       items.forEach((item) => {
         if (!item.glyph) return;
         const letterGroup = new THREE.Group();
-        for (let k = 0; k < layers; k++) {
-          const isFront = k === layers - 1;
-          const mesh = new THREE.Mesh(
-            new THREE.PlaneGeometry(size, size),
-            new THREE.MeshBasicMaterial({
-              map: item.glyph.texture,
-              color: isFront ? front : side,
-              transparent: true,
-              alphaTest: 0.35,
-              depthWrite: true,
-              fog: true,
-              toneMapped: false,
-              side: THREE.DoubleSide,
-            }),
-          );
-          mesh.position.z = (k / (layers - 1)) * depth;
-          letterGroup.add(mesh);
-        }
+        letterGroup.add(new THREE.Mesh(sideGeometry, glyphMaterial(item.glyph.texture, side)));
+        letterGroup.add(new THREE.Mesh(frontGeometry, glyphMaterial(item.glyph.texture, front)));
         letterGroup.position.x = item.x + (item.width * size) / 2 - width / 2;
         group.add(letterGroup);
         groups.push(letterGroup);

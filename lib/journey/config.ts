@@ -27,6 +27,13 @@ export const LIGHT_SCALE = Math.PI;
 export const POINT_DECAY = 1;
 export const MOBILE_WIDTH = 760;
 
+export const MOBILE_BUDGET = {
+  drawCalls: 200,
+  triangles: 250_000,
+  avatarShadow: false,
+  freezeShadowsAfter: 0.87,
+} as const;
+
 export const JOURNEY: JourneyConfig = {
   total: { desktop: 1500, mobile: 1000 },
   ranges: {

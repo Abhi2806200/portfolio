@@ -16,7 +16,7 @@ import { buildProjects } from "./chapters/projects";
 import { buildSkills } from "./chapters/skills";
 import { buildTunnel } from "./chapters/tunnel";
 import type { Chapter, Frame, LinkTarget, PickableChapter } from "./chapters/types";
-import { JOURNEY, MOBILE_WIDTH, type SceneId } from "./config";
+import { JOURNEY, MOBILE_BUDGET, MOBILE_WIDTH, type SceneId } from "./config";
 import { all, byId } from "./dom";
 import { paintLoaderBackground } from "./intro/background";
 import { showLoaderHead } from "./intro/head";
@@ -266,7 +266,9 @@ export function startJourney(): Journey {
     const model = await loadPackedModel("avatar").catch(() => null);
     if (!model || disposed) return;
     model.traverse((object) => {
-      if (object instanceof THREE.Mesh) useEnvironment(object.material as THREE.Material);
+      if (!(object instanceof THREE.Mesh)) return;
+      useEnvironment(object.material as THREE.Material);
+      if (mobile && !MOBILE_BUDGET.avatarShadow) object.castShadow = false;
     });
     avatar.setModel(model);
   };
@@ -633,6 +635,11 @@ export function startJourney(): Journey {
       debugPanel.textContent = `progress ${progress.toFixed(4)}\nscroll   ${scroll.toFixed(4)}\nscene    ${sceneAt(progress) ?? "-"}\norbit    ${orbit?.on ? "on (o)" : "off (o)"}`;
     }
     atmosphere.setTime(reducedMotion ? 0 : time);
+    const frozenShadows = mobile && progress > MOBILE_BUDGET.freezeShadowsAfter;
+    if (renderer.shadowMap.autoUpdate === frozenShadows) {
+      renderer.shadowMap.autoUpdate = !frozenShadows;
+      renderer.shadowMap.needsUpdate = true;
+    }
     render(time, delta);
   };
   frameId = requestAnimationFrame(loop);

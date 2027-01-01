@@ -283,19 +283,37 @@ export function buildEnding(kit: Kit, group: THREE.Group): Chapter {
 
   const shelfX = -3.1;
   block(1.2, 2.6, 0.36, surface(0x6b4a33, 0.6), shelfX, FLOOR + 1.3, BACK_WALL + 0.2);
+  const shelf = surface(0x7a5639, 0.6);
+  const books: Array<{ matrix: THREE.Matrix4; color: THREE.Color }> = [];
+  const place = new THREE.Object3D();
   for (let r = 0; r < 4; r++) {
     const y = FLOOR + 0.18 + r * 0.62;
-    block(1.1, 0.03, 0.34, surface(0x7a5639, 0.6), shelfX, y, BACK_WALL + 0.24);
+    block(1.1, 0.03, 0.34, shelf, shelfX, y, BACK_WALL + 0.24);
     let x = shelfX - 0.5;
     while (x < shelfX + 0.45) {
       const bookWidth = 0.04 + Math.random() * 0.06;
       const bookHeight = 0.3 + Math.random() * 0.2;
       const color = BOOK_COLORS[(Math.random() * BOOK_COLORS.length) | 0];
-      const book = block(bookWidth, bookHeight, 0.22, surface(color, 0.8), x + bookWidth / 2, y + 0.015 + bookHeight / 2, BACK_WALL + 0.27);
-      if (Math.random() < 0.15) book.rotation.z = 0.15;
+      place.position.set(x + bookWidth / 2, y + 0.015 + bookHeight / 2, BACK_WALL + 0.27);
+      place.rotation.set(0, 0, Math.random() < 0.15 ? 0.15 : 0);
+      place.scale.set(bookWidth, bookHeight, 0.22);
+      place.updateMatrix();
+      books.push({ matrix: place.matrix.clone(), color: c(color) });
       x += bookWidth + 0.004;
     }
   }
+  const bookMaterial = surface(0xffffff, 0.8);
+  bookMaterial.polygonOffset = true;
+  bookMaterial.polygonOffsetFactor = -1;
+  bookMaterial.polygonOffsetUnits = -1;
+  const bookMesh = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), bookMaterial, books.length);
+  books.forEach((book, i) => {
+    bookMesh.setMatrixAt(i, book.matrix);
+    bookMesh.setColorAt(i, book.color);
+  });
+  bookMesh.castShadow = true;
+  bookMesh.receiveShadow = true;
+  group.add(bookMesh);
 
   const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.17, 0.42, 20), surface(0xc9c2b6, 0.5));
   pot.position.set(3.25, FLOOR + 0.21, BACK_WALL + 0.6);

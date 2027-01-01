@@ -71,7 +71,8 @@ export function buildTunnel(kit: Kit, group: THREE.Group): Chapter {
     const measure = (size: number) =>
       chars.reduce((sum, char) => sum + (char === " " ? size * 0.4 : kit.letter(char).width * size + size * 0.1), 0) - size * 0.1;
     const size = Math.min(1.7, 6.6 / measure(1));
-    const geometry = new THREE.PlaneGeometry(size, size);
+    const backStack = kit.layerStack(size, [-0.25, -0.2, -0.15, -0.1, -0.05], size * 0.36);
+    const frontStack = kit.layerStack(size, [0], size * 0.36);
     let cursor = -measure(size) / 2;
     chars.forEach((char) => {
       if (char === " ") {
@@ -87,27 +88,9 @@ export function buildTunnel(kit: Kit, group: THREE.Group): Chapter {
       outer.add(inner);
       outer.position.set(x, 0, z);
       group.add(outer);
-      const front = new THREE.MeshBasicMaterial({
-        map: glyph.texture,
-        color: new THREE.Color(),
-        transparent: true,
-        alphaTest: 0.35,
-        toneMapped: false,
-        side: THREE.DoubleSide,
-      });
-      const back = new THREE.MeshBasicMaterial({
-        map: glyph.texture,
-        color: sideColor,
-        transparent: true,
-        alphaTest: 0.35,
-        toneMapped: false,
-        side: THREE.DoubleSide,
-      });
-      for (let k = 0; k < 6; k++) {
-        const layer = new THREE.Mesh(geometry, k === 5 ? front : back);
-        layer.position.set(0, size * 0.36, (k - 5) * 0.05);
-        inner.add(layer);
-      }
+      const front = kit.glyphMaterial(glyph.texture, new THREE.Color());
+      inner.add(new THREE.Mesh(backStack, kit.glyphMaterial(glyph.texture, sideColor)));
+      inner.add(new THREE.Mesh(frontStack, front));
       letters.push({ outer, inner, front, z, x, size, hover: 0, rise: 0 });
     });
   });

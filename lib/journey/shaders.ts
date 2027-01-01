@@ -29,3 +29,33 @@ vec3 rc=vec3(0.);float ws=0.;for(int k=-3;k<=3;k++){float f=float(k)/3.;float w=
 float fr=.08+.92*pow(1.-clamp(dot(normalize(normal),normalize(vViewPosition)),0.,1.),3.);
 gl_FragColor.rgb=mix(gl_FragColor.rgb,rc,rs*clamp(fr*1.15,0.,.9));float spk=pow(max(0.,sin(vWP.x*6.3+wt*2.2+w1*2.)*sin(vWP.z*8.7-wt*1.6)),30.);gl_FragColor.rgb+=spk*rs*vec3(1.,.86,.72)*.9;}
 #include <tonemapping_fragment>`;
+
+export const SKY_VERTEX = "varying vec3 vP;void main(){vP=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}";
+
+export const SKY_FRAGMENT =
+  "uniform float sg,ct;uniform vec3 top,hor,sunCol,sunDir;varying vec3 vP;float hh(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hh(i),hh(i+vec2(1.,0.)),f.x),mix(hh(i+vec2(0.,1.)),hh(i+vec2(1.,1.)),f.x),f.y);}float fb(vec2 p){float v=0.,a=.5;for(int i=0;i<5;i++){v+=a*vn(p);p*=2.03;a*=.5;}return v;}void main(){vec3 d=normalize(vP);float h=d.y;vec3 c=mix(hor,top,smoothstep(-.02,.55,h));float s=max(dot(d,normalize(sunDir)),0.);c+=sunCol*(pow(s,420.)*2.2+pow(s,18.)*.28);if(h>0.){vec2 cu=d.xz/(h+.15)*1.4+vec2(ct*.01,ct*.003);float n=fb(cu);float cl=smoothstep(.5,.8,n)*smoothstep(.0,.16,h)*(1.-smoothstep(.5,.9,h));vec3 cc=mix(hor,vec3(1.),.4)*1.02+sunCol*pow(s,5.)*.55;c=mix(c,cc,cl*.5);}c=mix(c,hor*.92,smoothstep(.0,-.25,h));c=mix(c,pow(c,vec3(1.6))*.95,sg);gl_FragColor=vec4(c,1.);}";
+
+export const SURFACE_VERTEX_HEAD = "varying vec3 vWq,vNq;varying float vIq;\nvoid main() {";
+export const SURFACE_VERTEX_BODY = `#include <project_vertex>
+vec4 wq=vec4(transformed,1.);vec3 nq=objectNormal;vIq=0.;
+#ifdef USE_INSTANCING
+wq=instanceMatrix*wq;nq=mat3(instanceMatrix)*nq;vec3 ip=(modelMatrix*instanceMatrix[3]).xyz;vIq=fract(sin(dot(floor(ip.xz),vec2(12.9898,78.233)))*43758.5453);
+#endif
+vWq=(modelMatrix*wq).xyz;vNq=normalize(mat3(modelMatrix)*nq);`;
+export const SURFACE_FRAGMENT_HEAD =
+  "uniform sampler2D tTop,tTopN,tS0,tS1,tS2;uniform float topS,wg,nStr;uniform vec3 sideS;varying vec3 vWq,vNq;varying float vIq;\nvoid main() {";
+export const SURFACE_MAP_FRAGMENT = `{vec3 an=abs(vNq);vec3 tc=vec3(1.);
+if(an.y>.5){
+#ifdef WTOP
+tc=texture2D(tTop,vWq.xz/topS).rgb;
+#endif
+}else{
+#ifdef WSIDE
+float u=an.x>an.z?vWq.z:vWq.x;vec2 fu=vec2(u,vWq.y);tc=vIq<.34?texture2D(tS0,fu/sideS.x).rgb:(vIq<.67?texture2D(tS1,fu/sideS.y).rgb:texture2D(tS2,fu/sideS.z).rgb);
+#endif
+}
+diffuseColor.rgb*=pow(tc,vec3(2.2))*wg;}`;
+export const SURFACE_NORMAL_FRAGMENT = `#include <normal_fragment_maps>
+#ifdef WTOPN
+if(abs(vNq.y)>.5){vec3 nm=texture2D(tTopN,vWq.xz/topS).xyz*2.-1.;nm.xy*=nStr;normal=normalize((viewMatrix*vec4(normalize(vec3(nm.x,nm.z,nm.y)),0.)).xyz);}
+#endif`;

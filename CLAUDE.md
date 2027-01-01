@@ -32,11 +32,14 @@ app/                  layout.tsx (next/font Unbounded, Inter, Sacramento as CSS 
 components/journey/   JourneyChrome (loader, Hello, Start, header, menu), JourneySections (all panels from lib/data.ts),
                       JourneyStage (client: dynamic import of lib/journey/world and startJourney() once; flat fallback on error), icons
 lib/data.ts           All content: siteConfig, socialLinks, experiences, projects, skills, journey, yearsOfExperience, resumeUrl
-lib/journey/          Engine (ADR 0002, step B2 in progress): world.js (remaining legacy engine, ESLint-ignored, being split),
-                      config.ts (JOURNEY ranges, camera keys, moods, light constants), sceneData.ts (SceneData type shared
-                      with app/page.tsx, readers for data and fonts), ui.ts (section sizes, active section, menu, navigation,
-                      copy email), audio.ts (ambience), post.ts (bloom, god rays, DOF, sea reflection), assets.ts (packed
-                      models, car, RGBE sky to PMREM), shaders.ts, math.ts, dom.ts
+lib/journey/          Engine (ADR 0002, step B2 in progress): world.js (remaining legacy engine, ESLint-ignored: loader and
+                      intro, avatar, car, birds, traffic, dust, input, frame loop), config.ts (ranges, camera keys, moods,
+                      light constants), sceneData.ts (SceneData type shared with app/page.tsx), ui.ts (sections, menu,
+                      navigation, copy email), audio.ts, post.ts, assets.ts, kit.ts (shared materials, textures, instancing,
+                      3D letters, canvas textures), atmosphere.ts (sky, sun, hemisphere light, moods, fog), camera.ts
+                      (camera path), shaders.ts, math.ts, dom.ts
+lib/journey/chapters/ hero, tunnel, about, experience, skills, link, projects, contact, ending: build(kit, group, ...)
+                      returns { update(frame) }; projects and contact also pick(ray) for hover and click; types.ts (Frame)
 lib/utils.ts          cn()
 types/index.ts        Shared types (JourneyContent and friends)
 public/journey/       img/, tex/, model/ (avatar.bin, head.bin, car.bin,
@@ -54,7 +57,7 @@ Fonts: Unbounded (display), Inter (body), Sacramento (Hello). Colours live in `a
 - Chapters: Hero → Welcome → About → Experience → Skills → Projects → Contact → Ending room; iPhone-style Hello intro, Start button, cinematic camera intro; scrolling past the end fades and loops to the top.
 - Step A is done: `world.js` is the artifact script with content read from `#journey-data` (hellos, email, jobs, skill groups, projects, contact wall), font names read from the next/font CSS variables, and asset paths under `/journey/`.
 - Step B1 is done (not committed yet): `world.js` runs on three 0.170. Fixes, each checked against step A by measuring the post-processing render target: `ColorManagement.enabled=false`; `outputColorSpace`/`colorSpace` instead of encodings; every light intensity × π (`LI`) and point-light decay 1 (`PD`) to match the legacy falloff; `sky.png` (RGBE) decoded on the GPU into a HalfFloat target before PMREM; `samples:4` render target instead of WebGLMultisampleRenderTarget; `capabilities.isWebGL2` check removed (post-processing was silently off); `uv2` removed; standard materials get `envMap` set explicitly because since r163 `envMapIntensity` is ignored for `scene.environment`. The pre-paint check now requires WebGL2.
-- Step B2 in progress (not committed): the script moved to `lib/journey/world.js` as an ES module that imports `three`; config, scene data, page UI, audio, post-processing and asset loading are TypeScript modules. Still in `world.js`: loader (background, head, hello), scene and chapter builds, camera curves and moods, the frame loop. Left for B2: split those into `camera.ts`, `chapters/*`, `engine.ts` with `dispose()`, a `store.ts`, convert the rest to TS and drop the ESLint ignore. The `.txt` model fallback is gone (only `.bin`).
+- Step B2 in progress: the engine is an ES module in `lib/journey/` importing `three`. Done: config, scene data, page UI, audio, post-processing, assets, shared kit, atmosphere, camera path and all nine chapters (each with its own per-frame `update`; the engine does one shared raycast for project cards and contact tiles). Left: loader and intro, avatar/car/birds/traffic/dust, input and the frame loop into `engine.ts` with `dispose()`, a `store.ts`, then delete `world.js` and its ESLint ignore. The `.txt` model fallback and the `?debug=1` curve lines are gone.
 - Then: React islands (menu, sound, intro, skip intro), glTF + meshopt and mobile budgets.
 - Owner decisions (2027-01-01): no project counts and no "Companies" stat; experience is Antier Solutions + Freelance only; years are computed from `careerStartYear`; sound turns on when Start is pressed; the WhatsApp number is never shown as text, only linked; only `abhishek_resume.pdf` is kept.
 

@@ -11,7 +11,7 @@ interface HelloOptions {
   signal: AbortSignal;
 }
 
-function wait(ms: number, signal: AbortSignal) {
+export function wait(ms: number, signal: AbortSignal) {
   return new Promise<void>((resolve, reject) => {
     const timer = window.setTimeout(resolve, ms);
     signal.addEventListener(

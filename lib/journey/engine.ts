@@ -20,7 +20,7 @@ import { JOURNEY, MOBILE_WIDTH, type SceneId } from "./config";
 import { all, byId } from "./dom";
 import { paintLoaderBackground } from "./intro/background";
 import { showLoaderHead } from "./intro/head";
-import { sayHello } from "./intro/hello";
+import { sayHello, wait as pause } from "./intro/hello";
 import { createKit } from "./kit";
 import { smoothstep } from "./math";
 import { addSeaReflection, createPost, type GodRays, type Post } from "./post";
@@ -101,7 +101,8 @@ export function startJourney(): Journey {
   const debug = /[?&]debug=1/.test(location.search);
   const mobile = window.innerWidth < MOBILE_WIDTH;
   const page = setupPage({ flat, mobile, email: data.email });
-  const ambience = createAmbience(byId<HTMLButtonElement>("snd"));
+  const ambience = createAmbience();
+  journeyStore.setControls({ goTo: page.goTo });
 
   const cleanups: Array<() => void> = [() => page.dispose(), () => ambience.dispose()];
   const dispose = () => {
@@ -114,7 +115,10 @@ export function startJourney(): Journey {
     });
     journeyStore.reset();
   };
-  if (flat) return { dispose };
+  if (flat) {
+    journeyStore.update({ phase: "started" });
+    return { dispose };
+  }
 
   const controller = new AbortController();
   const { signal } = controller;
@@ -336,21 +340,41 @@ export function startJourney(): Journey {
       isStarted: () => started,
     });
   };
-  const playIntro = async () => {
-    await sayHello({ element: helloEl, words: data.hellos, scriptFont: fonts.script, reducedMotion, signal });
-    introStart = performance.now() / 1000;
-    loaderEl.classList.add("cine");
-    await wait(reducedMotion ? 600 : 6200);
-    if (disposed) return;
+  const introAbort = new AbortController();
+  cleanups.push(() => introAbort.abort());
+  let introDone = false;
+  const finishIntro = () => {
+    if (introDone || disposed) return;
+    introDone = true;
     loaderEl.classList.add("sunset");
     void showHead();
     startPanel.classList.add("on");
     startButton.focus();
+    journeyStore.update({ phase: "ready" });
+  };
+  const skipIntro = () => {
+    if (introDone || journeyStore.getState().phase !== "intro") return;
+    introAbort.abort();
+    helloEl.getAnimations({ subtree: true }).forEach((animation) => animation.cancel());
+    helloEl.textContent = "";
+    helloEl.style.opacity = "0";
+    loaderEl.classList.add("cine");
+    introStart = performance.now() / 1000 - 7;
+    finishIntro();
+  };
+  journeyStore.setControls({ skipIntro });
+  const playIntro = async () => {
+    journeyStore.update({ phase: "intro" });
+    await sayHello({ element: helloEl, words: data.hellos, scriptFont: fonts.script, reducedMotion, signal: introAbort.signal });
+    introStart = performance.now() / 1000;
+    loaderEl.classList.add("cine");
+    await pause(reducedMotion ? 600 : 6200, introAbort.signal);
+    finishIntro();
   };
 
   const start = () => {
     started = true;
-    journeyStore.update({ started: true });
+    journeyStore.update({ phase: "started" });
     root.classList.remove("locked");
     loaderEl.classList.add("gone");
     ambience.setSound(true);

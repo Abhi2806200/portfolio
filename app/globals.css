@@ -102,9 +102,14 @@ button{font:inherit;color:inherit}
 .snd.on .bars i:nth-child(4){animation-delay:-.15s}
 @keyframes eq{0%{height:3px}100%{height:16px}}
 .menu{position:fixed;z-index:45;top:72px;right:16px;width:min(300px,calc(100vw - 32px));padding:10px;border-radius:20px;background:rgba(255,255,255,.82);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid var(--edge);box-shadow:0 30px 60px -30px rgba(25,27,32,.4);opacity:0;transform:translateY(-8px) scale(.98);transform-origin:top right;visibility:hidden;transition:opacity .24s var(--ease),transform .24s var(--ease),visibility .24s}
-.menu.open{opacity:1;transform:none;visibility:visible}
+.menu.open{opacity:1;transform:none;visibility:visible;transition:opacity .24s var(--ease),transform .24s var(--ease),visibility 0s}
 .menu a{display:flex;align-items:center;min-height:48px;padding:0 16px;border-radius:12px;text-decoration:none;font:300 17px var(--font-unbounded),sans-serif;letter-spacing:.06em}
 .menu a:hover{background:rgba(27,29,33,.06)}
+.menu a[aria-current]{background:rgba(27,29,33,.08);font-weight:400}
+.ld-skip{position:absolute;right:24px;bottom:24px;z-index:6;min-height:44px;padding:0 20px;border-radius:999px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.1);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:#fff;font:500 15px var(--font-inter),sans-serif;letter-spacing:.02em;cursor:pointer;opacity:0;visibility:hidden;transition:opacity .4s var(--ease),visibility .4s,background .2s}
+.ld-skip.on{opacity:1;visibility:visible}
+.ld-skip:hover{background:rgba(255,255,255,.2)}
+.ld-skip:focus-visible{outline:2px solid #fff;outline-offset:3px}
 .flat .ui{position:sticky}
 #cur{position:fixed;left:0;top:0;z-index:30;pointer-events:none;font:300 14px var(--font-unbounded),sans-serif;letter-spacing:.24em;color:#fff;padding:10px 16px;border-radius:999px;border:1px solid rgba(255,255,255,.6);background:rgba(255,255,255,.12);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);opacity:0;transition:opacity .4s}
 .sec{position:relative;z-index:2}

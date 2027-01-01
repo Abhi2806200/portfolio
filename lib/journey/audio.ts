@@ -1,4 +1,5 @@
 import { randomBetween, smoothstep } from "./math";
+import { journeyStore } from "./store";
 
 type Channel = "ocean" | "city" | "wind" | "tunnel";
 
@@ -153,17 +154,14 @@ function chirp({ context, master }: Graph) {
   }
 }
 
-export function createAmbience(button: HTMLButtonElement): Ambience {
+export function createAmbience(): Ambience {
   let graph: Graph | null = null;
   let on = false;
   let lastUpdate = 0;
   let nextChirp = 3;
 
-  const setSound = (value: boolean) => {
+  const apply = (value: boolean) => {
     on = value;
-    button.classList.toggle("on", on);
-    button.setAttribute("aria-pressed", String(on));
-    button.setAttribute("aria-label", on ? "Turn sound off" : "Turn sound on");
     if (on && !graph) {
       try {
         graph = createGraph();
@@ -175,9 +173,12 @@ export function createAmbience(button: HTMLButtonElement): Ambience {
     if (graph.context.state === "suspended") void graph.context.resume();
     graph.master.gain.setTargetAtTime(on ? 0.6 : 0, graph.context.currentTime, 0.4);
   };
-
-  const toggle = () => setSound(!on);
-  button.addEventListener("click", toggle);
+  const setSound = (value: boolean) => journeyStore.update({ sound: value });
+  const unsubscribe = journeyStore.subscribe(() => {
+    const next = journeyStore.getState().sound;
+    if (next !== on) apply(next);
+  });
+  apply(journeyStore.getState().sound);
 
   const update = (time: number, progress: number) => {
     if (!graph || !on || time - lastUpdate <= 0.25) return;
@@ -196,8 +197,9 @@ export function createAmbience(button: HTMLButtonElement): Ambience {
   };
 
   const dispose = () => {
-    button.removeEventListener("click", toggle);
-    setSound(false);
+    unsubscribe();
+    journeyStore.update({ sound: false });
+    on = false;
     if (!graph) return;
     graph.sources.forEach((source) => {
       try {

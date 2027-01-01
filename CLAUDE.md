@@ -29,15 +29,17 @@ Next.js 15.5 (App Router) · React 19 · TypeScript (strict) · Tailwind CSS 3.4
 app/                  layout.tsx (next/font Unbounded, Inter, Sacramento as CSS variables; pre-paint script that sets
                       html.flat or html.gl; metadata; Person and WebSite JSON-LD), page.tsx (journey-data JSON + components),
                       globals.css (artifact styles), opengraph-image, icon, apple-icon, manifest, sitemap, robots
-components/journey/   JourneyChrome (loader, Hello, Start, header, menu), JourneySections (all panels from lib/data.ts),
+components/journey/   JourneyChrome (loader, Hello, Start, header; server), JourneySections (all panels from lib/data.ts),
+                      React islands (client, read journeyStore via useJourneyState): JourneyMenu (menu button + nav,
+                      focus, Escape, outside click, aria-current section), SoundToggle, SkipIntro (during the Hello intro),
                       JourneyStage (client: dynamic import of lib/journey/engine, startJourney() on mount, dispose() on unmount; flat
                       fallback on error), icons
 lib/data.ts           All content: siteConfig, socialLinks, experiences, projects, skills, journey, yearsOfExperience, resumeUrl
 lib/journey/          Engine (ADR 0002): engine.ts (startJourney() returns { dispose }: renderer, build steps, loader progress,
                       intro, input, picking, frame loop, loop to top, ?debug=1 with window.__dbg), store.ts (journeyStore:
-                      started, scene, progress; for the React islands), config.ts (ranges, camera keys, moods, light
-                      constants), sceneData.ts (SceneData type shared with app/page.tsx), ui.ts (sections, menu, navigation,
-                      copy email), audio.ts, post.ts, assets.ts, kit.ts (shared materials, textures, instancing, 3D letters,
+                      phase loading/intro/ready/started, scene, sound; controls goTo and skipIntro registered by the engine), config.ts (ranges, camera keys, moods, light
+                      constants), sceneData.ts (SceneData type shared with app/page.tsx), ui.ts (sections, navigation for
+                      [data-go] links, copy email), audio.ts (follows journeyStore.sound), post.ts, assets.ts, kit.ts (shared materials, textures, instancing, 3D letters,
                       canvas textures), atmosphere.ts (sky, sun, hemisphere light, moods, fog), camera.ts (camera path),
                       shaders.ts, math.ts, dom.ts
 lib/journey/intro/    background (loader city canvas), hello (Hello sequence, abortable), head (3D head on the Start screen)
@@ -61,8 +63,9 @@ Fonts: Unbounded (display), Inter (body), Sacramento (Hello). Colours live in `a
 - Chapters: Hero → Welcome → About → Experience → Skills → Projects → Contact → Ending room; iPhone-style Hello intro, Start button, cinematic camera intro; scrolling past the end fades and loops to the top.
 - Step A is done: the artifact script was ported with content read from `#journey-data` (hellos, email, jobs, skill groups, projects, contact wall), font names read from the next/font CSS variables, and asset paths under `/journey/`.
 - Step B1 is done: the engine runs on three 0.170. Fixes, each checked against step A by measuring the post-processing render target: `ColorManagement.enabled=false`; `outputColorSpace`/`colorSpace` instead of encodings; every light intensity × π (`LIGHT_SCALE`) and point-light decay 1 (`POINT_DECAY`) to match the legacy falloff; `sky.png` (RGBE) decoded on the GPU into a HalfFloat target before PMREM; `samples:4` render target instead of WebGLMultisampleRenderTarget; `capabilities.isWebGL2` check removed (post-processing was silently off); `uv2` removed; standard materials get `envMap` set explicitly because since r163 `envMapIntensity` is ignored for `scene.environment`. The pre-paint check now requires WebGL2.
-- Step B2 is done (not committed yet): `world.js` is gone; the whole engine is strict TypeScript in `lib/journey/` with no ESLint ignore. `dispose()` cancels the frame, timers and listeners (one AbortController), closes audio, and frees geometries, materials, textures, shadow maps and the renderer (checked with `renderer.info`: 240 geometries to 0, 43 textures to 1). The `.txt` model fallback and the `?debug=1` curve lines are gone.
-- Next: React islands (menu, sound, intro, skip intro), glTF + meshopt and mobile budgets.
+- Step B2 is done: `world.js` is gone; the whole engine is strict TypeScript in `lib/journey/` with no ESLint ignore. `dispose()` cancels the frame, timers and listeners (one AbortController), closes audio, and frees geometries, materials, textures, shadow maps and the renderer (checked with `renderer.info`: 240 geometries to 0, 43 textures to 1). The `.txt` model fallback and the `?debug=1` curve lines are gone.
+- React islands are done (not committed yet): menu, sound and skip intro are client components over `journeyStore`; the engine registers `goTo` and `skipIntro`. Menu focus now moves into the menu (`.menu.open` switches visibility at once). Islands avoid `cn()` to keep `tailwind-merge` out of the first load.
+- Next: glTF + meshopt and mobile budgets.
 - Owner decisions (2027-01-01): no project counts and no "Companies" stat; experience is Antier Solutions + Freelance only; years are computed from `careerStartYear`; sound turns on when Start is pressed; the WhatsApp number is never shown as text, only linked; only `abhishek_resume.pdf` is kept.
 
 ## Conventions
@@ -76,7 +79,7 @@ Fonts: Unbounded (display), Inter (body), Sacramento (Hello). Colours live in `a
 
 ## Lint state
 
-`npm run lint`: 0 errors, 2 warnings (2027-01-01) in `app/opengraph-image.tsx` (unused disable, missing alt). `npm run type-check` and `npm run build` pass; `/` first load 108 kB.
+`npm run lint`: 0 errors, 2 warnings (2027-01-01) in `app/opengraph-image.tsx` (unused disable, missing alt). `npm run type-check` and `npm run build` pass; `/` first load 109 kB.
 
 ## Git
 

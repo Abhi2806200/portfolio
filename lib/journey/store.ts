@@ -1,25 +1,37 @@
 import type { SceneId } from "./config";
 
+export type JourneyPhase = "loading" | "intro" | "ready" | "started";
+
 export interface JourneyState {
-  started: boolean;
+  phase: JourneyPhase;
   scene: SceneId | null;
+  sound: boolean;
+}
+
+export interface JourneyControls {
+  goTo(id: string): void;
+  skipIntro(): void;
 }
 
 type Listener = () => void;
 
-let state: JourneyState = { started: false, scene: null };
+const INITIAL: JourneyState = { phase: "loading", scene: null, sound: false };
+
+let state = INITIAL;
 let progress = 0;
+let controls: Partial<JourneyControls> = {};
 const listeners = new Set<Listener>();
 
 export const journeyStore = {
   getState: () => state,
+  getServerState: () => INITIAL,
   getProgress: () => progress,
   setProgress(value: number) {
     progress = value;
   },
   update(next: Partial<JourneyState>) {
     const merged = { ...state, ...next };
-    if (merged.started === state.started && merged.scene === state.scene) return;
+    if (merged.phase === state.phase && merged.scene === state.scene && merged.sound === state.sound) return;
     state = merged;
     listeners.forEach((listener) => listener());
   },
@@ -29,8 +41,13 @@ export const journeyStore = {
       listeners.delete(listener);
     };
   },
+  controls: (): Partial<JourneyControls> => controls,
+  setControls(next: Partial<JourneyControls>) {
+    controls = { ...controls, ...next };
+  },
   reset() {
     progress = 0;
-    journeyStore.update({ started: false, scene: null });
+    controls = {};
+    journeyStore.update(INITIAL);
   },
 };

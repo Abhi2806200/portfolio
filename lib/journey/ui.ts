@@ -64,24 +64,6 @@ export function setupPage({ flat, mobile, email }: PageOptions): Page {
   sections.forEach((section) => observer.observe(section));
   cleanups.push(() => observer.disconnect());
 
-  const menuButton = byId<HTMLButtonElement>("menuBtn");
-  const menu = byId("menu");
-  const setMenu = (open: boolean) => {
-    menu.classList.toggle("open", open);
-    menuButton.setAttribute("aria-expanded", String(open));
-    menuButton.setAttribute("aria-label", open ? "Close menu" : "Open menu");
-    if (open) menu.querySelector<HTMLAnchorElement>("a")?.focus();
-  };
-  listen(menuButton, "click", () => setMenu(!menu.classList.contains("open")));
-  const onKey = (event: KeyboardEvent) => {
-    if (event.key === "Escape" && menu.classList.contains("open")) {
-      setMenu(false);
-      menuButton.focus();
-    }
-  };
-  window.addEventListener("keydown", onKey);
-  cleanups.push(() => window.removeEventListener("keydown", onKey));
-
   const goTo = (id: string) => {
     const section = document.getElementById(id);
     if (!section) return;
@@ -98,7 +80,6 @@ export function setupPage({ flat, mobile, email }: PageOptions): Page {
   all<HTMLElement>("[data-go]").forEach((link) =>
     listen(link, "click", (event) => {
       event.preventDefault();
-      setMenu(false);
       const target = link.dataset.go;
       if (target) goTo(target);
     }),

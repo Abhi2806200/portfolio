@@ -1,4 +1,7 @@
 import { journey, navItems, resumeUrl } from "@/lib/data";
+import JourneyMenu from "./JourneyMenu";
+import SkipIntro from "./SkipIntro";
+import SoundToggle from "./SoundToggle";
 
 export default function JourneyChrome() {
   return (
@@ -44,6 +47,7 @@ export default function JourneyChrome() {
 <rect x="13" y="60" width="6" height="7" rx="2" fill="#ff3b2e"/><circle cx="14" cy="63" r="12" fill="#ff2a1e" opacity=".55" filter="url(#lcBlur)"/>
 </g><g className="wh"><circle cx="72" cy="80" r="16" fill="#06070a"/><circle cx="72" cy="80" r="10.5" fill="url(#lcRim)"/><path d="M72 70.5v19M62.5 80h19M65.3 73.3l13.4 13.4M78.7 73.3l-13.4 13.4" stroke="#0b0d12" strokeWidth="2.2"/><circle cx="72" cy="80" r="3" fill="#c9ced8"/></g><g className="wh"><circle cx="232" cy="80" r="16" fill="#06070a"/><circle cx="232" cy="80" r="10.5" fill="url(#lcRim)"/><path d="M232 70.5v19M222.5 80h19M225.3 73.3l13.4 13.4M238.7 73.3l-13.4 13.4" stroke="#0b0d12" strokeWidth="2.2"/><circle cx="232" cy="80" r="3" fill="#c9ced8"/></g></svg>
 </div>
+<SkipIntro />
 <div className="ld-start" id="ldStart">
 <button className="start" id="startBtn" type="button">Start</button>
 <p className="hint"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9zM16 8.5a5 5 0 010 7M18.5 6a8.5 8.5 0 010 12" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"/></svg>{journey.loaderHint}</p>
@@ -53,17 +57,11 @@ export default function JourneyChrome() {
 <a className="logo" href="#hero" data-go="hero" aria-label="Home"><span className="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M13.5 5l-3 14"/></svg></span><span className="lt" aria-hidden="true">AA</span></a>
 <div className="ctrls">
 <a className="chip" href={resumeUrl} target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 4v11m0 0l-4-4m4 4l4-4M5 20h14" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/></svg><span className="lbl">Resume</span><span className="sr">Resume</span></a>
-<button className="chip snd" id="snd" type="button" aria-pressed="false" aria-label="Turn sound on"><span className="bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span></button>
-<button className="chip" id="menuBtn" type="button" aria-expanded="false" aria-controls="menu" aria-label="Open menu"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 8h16M4 16h16" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"/></svg></button>
+<SoundToggle />
+<JourneyMenu items={navItems} />
 </div>
 </header>
-<nav className="menu" id="menu" aria-label="Main navigation">
-        {navItems.map((item) => (
-          <a key={item.id} href={item.href} data-go={item.href.slice(1)}>
-            {item.label}
-          </a>
-        ))}
-      </nav>
+
 
     </>
   );

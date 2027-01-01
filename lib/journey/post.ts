@@ -28,6 +28,7 @@ export interface ReflectionUniforms {
 export interface Post {
   reflectionUniforms: ReflectionUniforms;
   setSize(width: number, height: number): void;
+  warm(compile: () => Promise<unknown>): Promise<unknown>;
   render(time: number, delta: number, hidden: THREE.Object3D[], reflection: number, rays: GodRays | null): void;
   dispose(): void;
 }
@@ -167,6 +168,25 @@ export function createPost(renderer: THREE.WebGLRenderer, scene: THREE.Scene, ca
         pair[0].setSize(lw, lh);
         pair[1].setSize(lw, lh);
       });
+    },
+    warm(compile) {
+      const jobs: Promise<unknown>[] = [];
+      const empty = new THREE.Scene();
+      renderer.setRenderTarget(main);
+      jobs.push(compile());
+      renderer.clippingPlanes = clipPlanes;
+      renderer.setRenderTarget(reflection);
+      renderer.render(empty, mirrorCamera);
+      jobs.push(compile());
+      renderer.clippingPlanes = [];
+      renderer.render(empty, mirrorCamera);
+      materials.forEach((material) => {
+        quad.material = material;
+        renderer.setRenderTarget(material === composite ? null : bright);
+        jobs.push(renderer.compileAsync(quadScene, quadCamera));
+      });
+      renderer.setRenderTarget(null);
+      return Promise.all(jobs);
     },
     render(time, delta, hidden, strength, godRays) {
       slowTime = delta > 0.034 ? slowTime + delta : Math.max(0, slowTime - delta * 0.5);

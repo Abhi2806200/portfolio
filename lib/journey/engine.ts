@@ -59,15 +59,17 @@ const INTRO_LOOK = [
   [0, 3.6, -30],
 ];
 const NARROW_WIDTH = 760;
+const WARM_TIMEOUT = 8000;
+const MAX_DRAWING_PIXELS = 4_400_000;
+const IDLE_AFTER_MS = 1500;
+const SCENE_RANGES = Object.entries(JOURNEY.ranges) as [SceneId, readonly [number, number]][];
 
 function curve(points: number[][]) {
   return new THREE.CatmullRomCurve3(points.map(([x, y, z]) => new THREE.Vector3(x, y, z)));
 }
 
 function sceneAt(progress: number): SceneId | null {
-  const found = (Object.entries(JOURNEY.ranges) as [SceneId, readonly [number, number]][]).find(
-    ([, [from, to]]) => progress >= from && progress <= to,
-  );
+  const found = SCENE_RANGES.find(([, [from, to]]) => progress >= from && progress <= to);
   return found ? found[0] : null;
 }
 
@@ -108,6 +110,7 @@ export function startJourney(): Journey {
   const fonts = readSceneFonts(root);
   const debug = /[?&]debug=1/.test(location.search);
   const mobile = isMobileDevice();
+  void document.fonts.load(`400 100px ${fonts.script}`).catch(() => undefined);
   const page = setupPage({ flat, mobile, email: data.email });
   const ambience = createAmbience();
   journeyStore.setControls({ goTo: page.goTo });
@@ -157,8 +160,13 @@ export function startJourney(): Journey {
   const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const fine = matchMedia("(hover:hover) and (pointer:fine)").matches;
   const canvas = byId<HTMLCanvasElement>("gl");
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: !mobile, powerPreference: "high-performance" });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, mobile ? 1 : 1.5));
+  const pixelRatioFor = (w: number, h: number) => {
+    const preferred = Math.min(window.devicePixelRatio, mobile ? 1 : 1.5);
+    const budget = Math.sqrt(MAX_DRAWING_PIXELS / Math.max(1, w * h));
+    return Math.min(preferred, Math.max(1, budget));
+  };
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: "high-performance" });
+  renderer.setPixelRatio(pixelRatioFor(window.innerWidth, window.innerHeight));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.05;
@@ -211,6 +219,7 @@ export function startJourney(): Journey {
   const street = createStreet(kit);
   const ground = kit.materials.ground;
   const farGround = kit.plane(900, 300, ground, 0, -0.01, -245, scene);
+  const reflectionHidden: THREE.Object3D[] = [farGround];
   kit.plane(900, 220, ground, 0, -0.01, -617, scene);
 
   const chapters: Chapter[] = [];
@@ -219,8 +228,10 @@ export function startJourney(): Journey {
   let contact: PickableChapter | null = null;
   const steps: Array<() => void> = [
     () => {
-      hero = buildHero(kit, groups.hero);
-      chapters.push(hero);
+      const heroChapter = buildHero(kit, groups.hero);
+      hero = heroChapter;
+      reflectionHidden.unshift(heroChapter.sea);
+      chapters.push(heroChapter);
     },
     () => chapters.push(buildTunnel(kit, groups.tunnel)),
     () => buildAbout(kit, groups.about),
@@ -253,11 +264,16 @@ export function startJourney(): Journey {
     addSeaReflection(kit.materials.sea, post.reflectionUniforms);
   }
 
+  const warming = new Set<Promise<unknown>>();
   cleanups.push(() => {
-    post?.dispose();
-    kit.dispose();
-    disposeScene(scene);
-    renderer.dispose();
+    const release = () => {
+      post?.dispose();
+      kit.dispose();
+      disposeScene(scene);
+      renderer.dispose();
+    };
+    if (warming.size === 0) release();
+    else void Promise.allSettled([...warming]).then(release);
   });
 
   let disposed = false;
@@ -269,6 +285,20 @@ export function startJourney(): Journey {
       material.envMap = scene.environment;
       material.needsUpdate = true;
     }
+  };
+  const warm = (object: THREE.Object3D) => {
+    const compile = () => renderer.compileAsync(object, camera, scene);
+    const endVisible = groups.end.visible;
+    const jobs = [true, false].map((visible) => {
+      groups.end.visible = visible;
+      return post ? post.warm(compile) : compile();
+    });
+    groups.end.visible = endVisible;
+    const limit = new Promise<void>((resolve) => window.setTimeout(resolve, WARM_TIMEOUT));
+    const job: Promise<unknown> = Promise.race([Promise.all(jobs), limit]).catch(() => undefined);
+    warming.add(job);
+    void job.then(() => warming.delete(job));
+    return job;
   };
   const loadEnv = async () => {
     const environment = await loadEnvironment(renderer, signal).catch(() => null);
@@ -294,6 +324,11 @@ export function startJourney(): Journey {
       useEnvironment(object.material as THREE.Material);
       if (mobile && !MOBILE_BUDGET.avatarShadow) object.castShadow = false;
     });
+    await warm(model);
+    if (disposed) {
+      disposeModel(model);
+      return;
+    }
     avatar.setModel(model);
   };
 
@@ -304,6 +339,7 @@ export function startJourney(): Journey {
     width = window.innerWidth;
     height = window.innerHeight;
     narrow = width < NARROW_WIDTH;
+    renderer.setPixelRatio(pixelRatioFor(width, height));
     renderer.setSize(width, height, false);
     camera.aspect = width / height;
     camera.fov = narrow ? 58 : 45;
@@ -334,9 +370,10 @@ export function startJourney(): Journey {
       useEnvironment(object.material);
       if (!object.material.userData.ownEnvIntensity) object.material.envMapIntensity = object.material === kit.materials.sea ? 0.8 : 0.16;
     });
-    built = true;
     resize();
-    renderer.compile(scene, camera);
+    await warm(scene);
+    if (disposed) return;
+    built = true;
   };
   const fontsReady = Promise.all(
     [`300 100px ${fonts.display}`, `200 100px ${fonts.display}`, `500 40px ${fonts.body}`, `600 40px ${fonts.body}`].map((font) =>
@@ -421,6 +458,10 @@ export function startJourney(): Journey {
   let cursorY = -200;
   let cursorShownX = -200;
   let cursorShownY = -200;
+  let lastInput = performance.now();
+  const markInput = () => {
+    lastInput = performance.now();
+  };
   on(
     "pointermove",
     (event) => {
@@ -428,8 +469,12 @@ export function startJourney(): Journey {
       pointerY = (event.clientY / height) * 2 - 1;
       cursorX = event.clientX;
       cursorY = event.clientY;
+      lastInput = performance.now();
     },
     { passive: true },
+  );
+  (["scroll", "wheel", "keydown", "pointerdown", "touchmove", "resize"] as const).forEach((type) =>
+    on(type, markInput, { passive: true }),
   );
 
   const ray = new THREE.Raycaster();
@@ -455,6 +500,13 @@ export function startJourney(): Journey {
   );
 
   let progress = 0;
+  let canvasCursor = "";
+  let canvasPointerEvents = "";
+  const setCanvasCursor = (value: string) => {
+    if (value === canvasCursor) return;
+    canvasCursor = value;
+    canvas.style.cursor = value;
+  };
   const pick = () => {
     if (!projects || !contact) return;
     if (groups.clouds.visible || groups.contact.visible) {
@@ -463,15 +515,18 @@ export function startJourney(): Journey {
       hoverTarget = projects.pick(ray, progress);
       if (hoverTarget) contact.clearHover();
       else hoverTarget = contact.pick(ray, progress);
-      canvas.style.cursor = hoverTarget ? "pointer" : "";
-      canvas.style.pointerEvents = "auto";
+      setCanvasCursor(hoverTarget ? "pointer" : "");
+      if (canvasPointerEvents !== "auto") {
+        canvasPointerEvents = "auto";
+        canvas.style.pointerEvents = "auto";
+      }
       return;
     }
     projects.clearHover();
     contact.clearHover();
     if (hoverTarget) {
       hoverTarget = null;
-      canvas.style.cursor = "";
+      setCanvasCursor("");
     }
   };
 
@@ -531,6 +586,14 @@ export function startJourney(): Journey {
     postProcessing: !!post,
   };
   let last = performance.now();
+  let lastTick = last;
+  let skipNext = false;
+  let settled = false;
+  let shownScene: SceneId | null = null;
+  let welcomeX = "";
+  let welcomeY = "";
+  let wordsOn = -1;
+  let cursorOpacity = "";
   let looping = false;
   let loaderDone = false;
   let shadowStage = 0;
@@ -594,13 +657,30 @@ export function startJourney(): Journey {
     rays.x = gx;
     rays.y = gy;
     rays.k = smoothstep(0.15, 0.55, toward) * edge * (1 - smoothstep(0.86, 0.9, progress)) * (progress < 0.32 ? 0.9 : 0.55);
-    const hidden: THREE.Object3D[] = [farGround];
-    if (hero) hidden.unshift(hero.sea);
-    post.render(time, delta, hidden, smoothstep(0.17, 0.12, progress), rays);
+    post.render(time, delta, reflectionHidden, smoothstep(0.17, 0.12, progress), rays);
   };
+
+  const isIdle = (now: number) =>
+    !mobile &&
+    started &&
+    settled &&
+    !looping &&
+    !hoverTarget &&
+    !orbit?.on &&
+    now - lastInput > IDLE_AFTER_MS &&
+    Math.abs(pointerX - smoothX) < 1e-3 &&
+    Math.abs(pointerY - smoothY) < 1e-3;
 
   const loop = (now: number) => {
     frameId = requestAnimationFrame(loop);
+    const tickDelta = Math.min(0.05, (now - lastTick) / 1000);
+    lastTick = now;
+    if (built && isIdle(now)) {
+      skipNext = !skipNext;
+      if (skipNext) return;
+    } else {
+      skipNext = false;
+    }
     const delta = Math.min(0.05, (now - last) / 1000);
     last = now;
     const time = now / 1000;
@@ -611,6 +691,7 @@ export function startJourney(): Journey {
     const scroll = Math.min(1, Math.max(0, window.scrollY / max));
     progress += (scroll - progress) * (1 - Math.exp(-delta * 5.5));
     if (Math.abs(scroll - progress) < 1e-5) progress = scroll;
+    settled = progress === scroll;
     GROUP_IDS.forEach((id) => {
       const [from, to] = VISIBLE[id];
       groups[id].visible = progress >= from && progress <= to;
@@ -636,20 +717,49 @@ export function startJourney(): Journey {
     avatar.update(time, progress);
     street.update(frame);
 
-    welcomeText.style.setProperty("--px", `${(-smoothX * 16).toFixed(1)}px`);
-    welcomeText.style.setProperty("--py", `${(-smoothY * 10).toFixed(1)}px`);
+    const px = `${(-smoothX * 16).toFixed(1)}px`;
+    const py = `${(-smoothY * 10).toFixed(1)}px`;
+    if (px !== welcomeX) {
+      welcomeX = px;
+      welcomeText.style.setProperty("--px", px);
+    }
+    if (py !== welcomeY) {
+      welcomeY = py;
+      welcomeText.style.setProperty("--py", py);
+    }
     page.setActiveProgress(progress);
-    const reveal = smoothstep(0.08, 0.125, progress);
-    words.forEach((word, i) => word.classList.toggle("on", reveal > (i / words.length) * 0.85 + 0.04 && progress < 0.135));
-    cursor.style.opacity = started && fine && progress < 0.06 ? "1" : "0";
-    cursorShownX += (cursorX - cursorShownX) * 0.18;
-    cursorShownY += (cursorY - cursorShownY) * 0.18;
-    cursor.style.transform = `translate(${cursorShownX + 18}px,${cursorShownY + 18}px)`;
+    let shownWords = 0;
+    if (progress < 0.135) {
+      const reveal = smoothstep(0.08, 0.125, progress);
+      while (shownWords < words.length && reveal > (shownWords / words.length) * 0.85 + 0.04) shownWords++;
+    }
+    if (shownWords !== wordsOn) {
+      wordsOn = shownWords;
+      words.forEach((word, i) => word.classList.toggle("on", i < shownWords));
+    }
+    if (fine) {
+      const opacity = started && progress < 0.06 ? "1" : "0";
+      if (opacity !== cursorOpacity) {
+        cursorOpacity = opacity;
+        cursor.style.opacity = opacity;
+      }
+      const stepX = (cursorX - cursorShownX) * 0.18;
+      const stepY = (cursorY - cursorShownY) * 0.18;
+      if (Math.abs(stepX) + Math.abs(stepY) > 0.01) {
+        cursorShownX += stepX;
+        cursorShownY += stepY;
+        cursor.style.transform = `translate(${cursorShownX + 18}px,${cursorShownY + 18}px)`;
+      }
+    }
 
     ambience.update(time, progress);
     renderer.toneMappingExposure = (post ? 0.92 : 1.05) + smoothstep(0.93, 0.99, progress) * 0.25;
     journeyStore.setProgress(progress);
-    journeyStore.update({ scene: sceneAt(progress) });
+    const currentScene = sceneAt(progress);
+    if (currentScene !== shownScene) {
+      shownScene = currentScene;
+      journeyStore.update({ scene: currentScene });
+    }
 
     if (progress > 0.996 && !looping && started) {
       looping = true;
@@ -680,7 +790,7 @@ export function startJourney(): Journey {
       renderer.shadowMap.autoUpdate = stage === 0;
       renderer.shadowMap.needsUpdate = true;
     }
-    render(time, delta);
+    render(time, tickDelta);
   };
   frameId = requestAnimationFrame(loop);
 

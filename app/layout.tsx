@@ -22,6 +22,7 @@ const sacramento = Sacramento({
   variable: "--font-sacramento",
   weight: "400",
   display: "swap",
+  preload: false,
 });
 
 const prePaint = `(function(){var d=document.documentElement,rm=matchMedia("(prefers-reduced-motion: reduce)").matches,gl=false;try{var c=document.createElement("canvas");gl=!!c.getContext("webgl2")}catch(e){}if(rm||!gl){d.classList.add("flat");d.classList.remove("locked")}else d.classList.add("gl")})();`;

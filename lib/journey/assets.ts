@@ -4,6 +4,7 @@ import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.j
 import { FULLSCREEN_VERTEX, RGBE_DECODE_FRAGMENT } from "./shaders";
 
 const MODEL_PATH = "/journey/model/";
+const MODEL_VERSION = "2027-01-01";
 const CAR_SCALE = 2.05;
 
 function gltfLoader() {
@@ -31,7 +32,7 @@ function abortError() {
 }
 
 export async function loadModel(name: string): Promise<THREE.Group> {
-  const gltf = await gltfLoader().loadAsync(`${MODEL_PATH}${name}.glb`);
+  const gltf = await gltfLoader().loadAsync(`${MODEL_PATH}${name}.glb?v=${MODEL_VERSION}`);
   gltf.scene.traverse((object) => {
     if (!(object instanceof THREE.Mesh)) return;
     const material = object.material as THREE.MeshStandardMaterial;
@@ -43,7 +44,7 @@ export async function loadModel(name: string): Promise<THREE.Group> {
 }
 
 export async function loadCarModel(): Promise<THREE.Group> {
-  const gltf = await gltfLoader().loadAsync(`${MODEL_PATH}car.glb`);
+  const gltf = await gltfLoader().loadAsync(`${MODEL_PATH}car.glb?v=${MODEL_VERSION}`);
   gltf.scene.traverse((object) => {
     if (!(object instanceof THREE.Mesh)) return;
     const material = object.material as THREE.MeshStandardMaterial;

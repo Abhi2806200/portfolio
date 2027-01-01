@@ -23,6 +23,7 @@ function drawPlaster(x: CanvasRenderingContext2D, w: number, h: number) {
 function drawWood(x: CanvasRenderingContext2D, w: number, h: number) {
   const rows = 8;
   const plank = w / rows;
+  const unit = w / 1024;
   for (let r = 0; r < rows; r++) {
     let y = -Math.random() * h;
     while (y < h) {
@@ -32,19 +33,19 @@ function drawWood(x: CanvasRenderingContext2D, w: number, h: number) {
       x.fillRect(r * plank, y, plank, length);
       for (let g = 0; g < 26; g++) {
         x.strokeStyle = `rgba(${(40 + Math.random() * 30) | 0},${(24 + Math.random() * 16) | 0},12,${0.08 + Math.random() * 0.14})`;
-        x.lineWidth = 0.6 + Math.random() * 1.4;
+        x.lineWidth = (0.6 + Math.random() * 1.4) * unit;
         x.beginPath();
         const gx = r * plank + Math.random() * plank;
         x.moveTo(gx, y);
-        for (let k = 0; k <= 12; k++) x.lineTo(gx + Math.sin(k * 0.9 + g) * 2.5, y + (length * k) / 12);
+        for (let k = 0; k <= 12; k++) x.lineTo(gx + Math.sin(k * 0.9 + g) * 2.5 * unit, y + (length * k) / 12);
         x.stroke();
       }
       x.fillStyle = "rgba(20,12,6,.55)";
-      x.fillRect(r * plank, y, plank, 2);
+      x.fillRect(r * plank, y, plank, 2 * unit);
       y += length;
     }
     x.fillStyle = "rgba(20,12,6,.6)";
-    x.fillRect(r * plank, 0, 2, h);
+    x.fillRect(r * plank, 0, 2 * unit, h);
   }
 }
 
@@ -226,7 +227,8 @@ export function buildEnding(kit: Kit, group: THREE.Group): Chapter {
   room.receiveShadow = true;
   group.add(room);
 
-  const wood = kit.canvasTexture(drawWood, 1024, 1024);
+  const woodSize = kit.mobile ? 512 : 1024;
+  const wood = kit.canvasTexture(drawWood, woodSize, woodSize);
   wood.wrapS = wood.wrapT = THREE.RepeatWrapping;
   wood.repeat.set(4, 4.4);
   const floor = new THREE.Mesh(

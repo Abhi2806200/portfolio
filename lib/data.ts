@@ -1,4 +1,10 @@
-import type { Experience, NavItem, Project, Skill } from "@/types";
+import type {
+  Experience,
+  JourneyContent,
+  NavItem,
+  Project,
+  Skill,
+} from "@/types";
 
 export const navItems: NavItem[] = [
   { id: 1, label: "Home", href: "#hero" },
@@ -67,7 +73,7 @@ export const projects: Project[] = [
     repoUrl: null,
     featured: true,
     gradient: "from-orange-950 via-red-950 to-amber-950",
-    image: "/assets/portfolio/digitalram.png",
+    image: "/journey/img/digitalram.jpg",
   },
   {
     id: "3",
@@ -79,7 +85,7 @@ export const projects: Project[] = [
     repoUrl: null,
     featured: false,
     gradient: "from-blue-950 via-cyan-950 to-teal-950",
-    image: "/assets/portfolio/nestedform.png",
+    image: "/journey/img/nestedform.jpg",
   },
   {
     id: "4",
@@ -91,7 +97,7 @@ export const projects: Project[] = [
     repoUrl: null,
     featured: false,
     gradient: "from-purple-950 via-violet-950 to-pink-950",
-    image: "/assets/portfolio/three.png",
+    image: "/journey/img/three.jpg",
   },
 ];
 
@@ -144,15 +150,163 @@ export const socialLinks = {
   twitter: "https://twitter.com/Abhishe86339503",
   email: "abhishekagni2806@gmail.com",
   whatsapp: `https://wa.me/918219071272?text=${encodeURIComponent(
-    "Hi Abhishek! I came across your portfolio and I'm interested in discussing a freelance project with you. Can we connect?"
+    "Hi Abhishek! I came across your portfolio and I'm interested in discussing a freelance project with you. Can we connect?",
   )}`,
 };
 
 export const siteConfig = {
   name: "Abhishek Agnihotri",
   title: "Abhishek Agnihotri | Software Developer — React & Next.js",
-  description:
-    "Abhishek Agnihotri is a Software Developer with 5+ years building fast, modern web apps using React, Next.js, TypeScript & AI integration. Based in India. Available for freelance projects worldwide.",
+  description: `Abhishek Agnihotri is a Software Developer with ${new Date().getFullYear() - 2021}+ years building fast, modern web apps using React, Next.js, TypeScript & AI integration. Based in India. Available for freelance projects worldwide.`,
   url: "https://abhishek-agnihotri.vercel.app",
   careerStartYear: 2021,
+};
+
+export const yearsOfExperience =
+  new Date().getFullYear() - siteConfig.careerStartYear;
+
+export const resumeUrl = "/assets/abhishek_resume.pdf";
+
+export const journey: JourneyContent = {
+  hellos: [
+    "Hello",
+    "नमस्ते",
+    "Hola",
+    "Bonjour",
+    "Ciao",
+    "こんにちは",
+    "안녕하세요",
+    "Hallo",
+    "Olá",
+    "你好",
+    "Привет",
+    "Merhaba",
+    "Hello",
+  ],
+  loaderHint: "For the best experience turn your sound on",
+  hero: {
+    badge: "Available for hire",
+    role: "Software Developer",
+    bio: `I build fast, modern web applications with React, Next.js, TypeScript and AI integration. ${yearsOfExperience}+ years of turning complex problems into clean, production-ready products. I also build agentic AI: AI agents with Claude, ChatGPT and Kiro. Currently open to freelance.`,
+    primaryCta: "View My Work",
+    secondaryCta: "Get In Touch",
+    stats: [{ label: "Years Exp.", value: `${yearsOfExperience}+` }],
+  },
+  welcome: {
+    lines: ["Welcome to", "my world"],
+    hint: "Scroll to step inside",
+  },
+  about: {
+    eyebrow: "About Me",
+    title: "The Story So Far",
+    location: "India 🇮🇳 · Open to Freelance",
+    focus: "React & Next.js · AI Integration · Clean, Scalable Code",
+    lead: "I didn't start with code — I started with curiosity.",
+    quote: "You be the problem — I'll be the solution.",
+    paragraphs: [
+      `That curiosity became a career. ${yearsOfExperience}+ years of building things that work, look right, and feel inevitable once you use them. I care deeply about the details most people scroll past — the micro-animation that makes an interaction feel alive, the architecture decision that saves a team months down the road.`,
+      "I've worked across the stack — blockchain platforms at Antier Solutions, algorithmic trading bots, AI-integrated applications, and interactive 3D web experiences. The stack changes. The obsession with craft doesn't.",
+      "I also build agentic AI: AI agents and agent workflows, built with Claude, ChatGPT and Kiro.",
+      "Today I work independently, taking on freelance projects where performance, design, and intelligence need to meet in one place. If you're building something worth building, I'd like to be part of it.",
+    ],
+    stats: [
+      { label: "Years Experience", value: `${yearsOfExperience}+` },
+      { label: "Remote Ready", value: "100%" },
+    ],
+    timeline: [
+      { year: "2021", role: "Intern Developer" },
+      { year: "2022", role: "Assistant Software Developer" },
+      { year: "2023", role: "Frontend Developer" },
+      { year: "2025", role: "Software Developer, Freelance" },
+    ],
+  },
+  experience: {
+    eyebrow: "Career",
+    title: "Experience",
+    meta: `${experiences.length} roles on the road since ${siteConfig.careerStartYear}`,
+    began: `Journey began · ${siteConfig.careerStartYear}`,
+  },
+  skills: {
+    eyebrow: "Tech Stack",
+    title: "Skills",
+    intro:
+      "Technologies and tools I work with to build modern web applications.",
+    groups: [
+      {
+        title: "Frontend",
+        caption: "User interfaces & web experiences",
+        items: [
+          "React",
+          "Next.js",
+          "TypeScript",
+          "JavaScript",
+          "Tailwind CSS",
+          "Redux",
+          "HTML5",
+          "CSS3",
+        ],
+      },
+      {
+        title: "Backend",
+        caption: "Server-side & databases",
+        items: ["Node.js", "GraphQL", "MongoDB", "Express"],
+      },
+      {
+        title: "AI & Tools",
+        caption: "Artificial intelligence & automation",
+        items: [
+          "Agentic AI",
+          "AI Agents",
+          "Claude",
+          "ChatGPT",
+          "Kiro",
+          "OpenAI API",
+          "AI Integration",
+          "Prompt Engineering",
+          "Vercel AI SDK",
+        ],
+      },
+    ],
+  },
+  projectsIntro: {
+    title: "Selected Work",
+    text: "A selection of things I've built — from production apps to experimental explorations.",
+  },
+  contact: {
+    eyebrow: "Get In Touch",
+    title: "Let's Work Together",
+    text: "I'm currently open to freelance projects, collaborations, and opportunities. If you have a project in mind or just want to say hi, my inbox is always open.",
+    wallTitle: "GET IN TOUCH",
+    links: [
+      {
+        id: "email",
+        label: "Email",
+        caption: socialLinks.email,
+        href: `mailto:${socialLinks.email}`,
+      },
+      {
+        id: "github",
+        label: "GitHub",
+        caption: "github.com/Abhi2806200",
+        href: socialLinks.github,
+      },
+      {
+        id: "linkedin",
+        label: "LinkedIn",
+        caption: "Connect with me",
+        href: socialLinks.linkedin,
+      },
+      {
+        id: "whatsapp",
+        label: "WhatsApp",
+        caption: "Chat directly",
+        href: socialLinks.whatsapp,
+      },
+    ],
+    resumeCta: "Download Resume ↓",
+  },
+  ending: {
+    thanks: "Thank you for visiting",
+    footer: `${siteConfig.name} · ${new Date().getFullYear()}`,
+  },
 };

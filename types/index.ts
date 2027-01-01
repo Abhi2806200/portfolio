@@ -38,3 +38,82 @@ export interface SocialLink {
   label: string;
   href: string;
 }
+
+export interface Stat {
+  label: string;
+  value: string;
+}
+
+export interface SkillGroup {
+  title: string;
+  caption: string;
+  items: string[];
+}
+
+export interface TimelineItem {
+  year: string;
+  role: string;
+}
+
+export interface ContactLink {
+  id: "email" | "github" | "linkedin" | "whatsapp";
+  label: string;
+  caption: string;
+  href: string;
+}
+
+export interface JourneyContent {
+  hellos: string[];
+  loaderHint: string;
+  hero: {
+    badge: string;
+    role: string;
+    bio: string;
+    primaryCta: string;
+    secondaryCta: string;
+    stats: Stat[];
+  };
+  welcome: {
+    lines: [string, string];
+    hint: string;
+  };
+  about: {
+    eyebrow: string;
+    title: string;
+    location: string;
+    focus: string;
+    lead: string;
+    quote: string;
+    paragraphs: string[];
+    stats: Stat[];
+    timeline: TimelineItem[];
+  };
+  experience: {
+    eyebrow: string;
+    title: string;
+    meta: string;
+    began: string;
+  };
+  skills: {
+    eyebrow: string;
+    title: string;
+    intro: string;
+    groups: SkillGroup[];
+  };
+  projectsIntro: {
+    title: string;
+    text: string;
+  };
+  contact: {
+    eyebrow: string;
+    title: string;
+    text: string;
+    wallTitle: string;
+    links: ContactLink[];
+    resumeCta: string;
+  };
+  ending: {
+    thanks: string;
+    footer: string;
+  };
+}

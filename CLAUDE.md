@@ -1,6 +1,6 @@
 # CLAUDE.md — Abhishek's Portfolio
 
-Personal portfolio site (Next.js), branch `design_change`. The code is the last committed site. The next step is to bring the 3D scroll portfolio (built as a claude.ai artifact) into this repo.
+Personal portfolio site (Next.js), branch `design_change`. The home page is the 3D scroll journey, ported from a claude.ai artifact (step A of ADR 0001). The old portfolio was removed on 2027-01-01.
 
 > **Keep this file current.** Every task that changes code, config, dependencies or conventions ends by updating this file (the `docs-keeper` agent does it). Remove anything that stops being true.
 
@@ -21,35 +21,39 @@ Personal portfolio site (Next.js), branch `design_change`. The code is the last 
 
 ## Stack
 
-Next.js 15.5 (App Router) · React 19 · TypeScript (strict) · Tailwind CSS 3.4 · Framer Motion · Three.js 0.170 · react-toastify · lucide-react, react-icons · `clsx` + `tailwind-merge`. Deployed on Vercel (`vercel.json`).
+Next.js 15.5 (App Router) · React 19 · TypeScript (strict) · Tailwind CSS 3.4 (only `@tailwind utilities`, no preflight) · three 0.170 in package.json (not used yet; the page runs three.js r128 from cdnjs) · `clsx` + `tailwind-merge`. Deployed on Vercel (`vercel.json`).
 
 ## Structure
 
 ```
-app/                  layout.tsx (fonts, metadata, Navbar/Footer, BackgroundWrapper, PageLoader, ScrollProgressBar, CursorProvider),
-                      page.tsx, globals.css, opengraph-image, icon, apple-icon, manifest, sitemap, robots
-components/layout/    Navbar, Footer, CursorProvider
-components/sections/  Hero, HeroCanvas, Stats, About, Experience, Projects (lazy), Skills, Manifesto, Contact
-components/ui/        AnimateLines, BackgroundCanvas, BackgroundWrapper, Badge, Button, Counter, GlassCard,
-                      MarqueeText, PageLoader, ScrollProgressBar, SplitText, TechStrip, TextReveal
-lib/data.ts           All content (siteConfig, socialLinks, sections)
+app/                  layout.tsx (next/font Unbounded, Inter, Sacramento as CSS variables; pre-paint script that sets
+                      html.flat or html.gl; metadata; Person and WebSite JSON-LD), page.tsx (journey-data JSON + components),
+                      globals.css (artifact styles), opengraph-image, icon, apple-icon, manifest, sitemap, robots
+components/journey/   JourneyChrome (loader, Hello, Start, header, menu), JourneySections (all panels from lib/data.ts),
+                      JourneyStage (client: loads r128 then /journey/world.js once), icons
+lib/data.ts           All content: siteConfig, socialLinks, experiences, projects, skills, journey, yearsOfExperience, resumeUrl
 lib/utils.ts          cn()
-types/index.ts        Shared types
-public/assets/        Images, resume PDFs, skill icons
+types/index.ts        Shared types (JourneyContent and friends)
+public/journey/       world.js (legacy artifact script, ESLint-ignored), img/, tex/, model/ (avatar.bin, head.bin, car.bin,
+                      car textures, sky.png)
+public/assets/        abhishek_resume.pdf, heroImage.png (OG image and JSON-LD)
+scripts/pack-model.py GLB to packed .bin converter (stdlib): python3 -I scripts/pack-model.py in.glb out.bin
+docs/adr/             0001 two-step port, 0002 engine modules and store, 0003 model format
 ```
 
-Fonts: Oxanium (display), Space Grotesk (heading), DM Sans (body), DM Mono. Colours in `tailwind.config.ts` (background `#0a0a0a`, accent `#f5f4f0`).
+Fonts: Unbounded (display), Inter (body), Sacramento (Hello). Colours live in `app/globals.css` (ink `#1b1d21`, background `#E4E1E4`, sand glass panels).
 
-## 3D portfolio (artifact, not yet in the repo)
+## 3D journey
 
-- Artifact: https://claude.ai/artifact/SKqrvqb5EjwK26UgCKgGU4 (title "Abhishek Agnihotri — 3D Portfolio Journey"). The live artifact is the source of truth.
-- Working copy (temporary, may be cleared): `/private/tmp/claude-501/s/063664939537/scratchpad/mumbai/` (index.html, img/, model/, tex/). `model/head.bin` exists only on the artifact.
-- Single HTML file: three.js r128 (cdnjs), scroll camera path, chapters Hero → Welcome → About → Experience → Skills → Projects → Contact → Ending room, iPhone-style Hello intro, cinematic camera intro, warm sand-glass panels.
-- Email is still the placeholder `EMAIL_HERE`.
-- Plan: first bring it in as it is, then improve (performance, skip intro, content) and gradually move it to React components.
+- Source artifact: https://claude.ai/artifact/SKqrvqb5EjwK26UgCKgGU4 (still has `EMAIL_HERE`; the repo is now the source of truth).
+- Chapters: Hero → Welcome → About → Experience → Skills → Projects → Contact → Ending room; iPhone-style Hello intro, Start button, cinematic camera intro; scrolling past the end fades and loops to the top.
+- Step A is done: `world.js` is the artifact script with content read from `#journey-data` (hellos, email, jobs, skill groups, projects, contact wall), font names read from the next/font CSS variables, and asset paths under `/journey/`.
+- Next: step B (three 0.170 in TypeScript, `lib/journey/`), then modules, React islands (menu, sound, intro, skip intro), then glTF + meshopt and mobile budgets. r128 → 0.170 breaks: encodings → color spaces, colour management on by default, physical light units, no RGBEEncoding (sky.png), no WebGLMultisampleRenderTarget, no WebGL1, uv2 ignored.
+- Owner decisions (2027-01-01): no project counts and no "Companies" stat; experience is Antier Solutions + Freelance only; years are computed from `careerStartYear`; sound turns on when Start is pressed; the WhatsApp number is never shown as text, only linked; only `abhishek_resume.pdf` is kept.
 
 ## Conventions
 
+- Code is English only: identifiers, strings, commit messages, file names. No Hinglish anywhere in code. No code comments at all (no `//`, `/* */` or JSX comments, no JSDoc); the owner adds comments themselves where needed. Existing comments in ported code are removed.
 - Server components by default; `"use client"` only for state, effects, browser APIs, Framer Motion or Three.js. Heavy client-only code via `next/dynamic` with `ssr: false`.
 - Strict TS, no `any`, `@/` imports. All copy in `lib/data.ts`. Never invent work history, clients or metrics.
 - Tailwind tokens, `cn()` for class merging, whole-literal class strings.
@@ -58,7 +62,7 @@ Fonts: Oxanium (display), Space Grotesk (heading), DM Sans (body), DM Mono. Colo
 
 ## Lint state
 
-`npm run lint`: 0 errors, 4 warnings (2027-01-01): unused disable + missing alt in `app/opengraph-image.tsx`, unused vars in `components/ui/AnimateLines.tsx` and `components/ui/BackgroundCanvas.tsx`. `npm run type-check` and `npm run build` pass.
+`npm run lint`: 0 errors, 2 warnings (2027-01-01) in `app/opengraph-image.tsx` (unused disable, missing alt). `public/journey/**` is ignored until step B. `npm run type-check` and `npm run build` pass; `/` first load 108 kB.
 
 ## Git
 
@@ -70,6 +74,7 @@ Fonts: Oxanium (display), Space Grotesk (heading), DM Sans (body), DM Mono. Colo
 
 | Agent | Role |
 |---|---|
+| `architect` | Plans structure before big changes or ports: folders, server/client split, 3D scene modules, data and asset flow, migration steps, ADRs in `docs/adr/`. No feature code. |
 | `design-director` | Writes the design spec for a section (layout, type, color, motion intent). No code. |
 | `frontend-engineer` | Implements specs in Next.js/React/TS/Tailwind. |
 | `motion-engineer` | Framer Motion animations, scroll storytelling, realistic Three.js scenes. |
@@ -83,14 +88,14 @@ Fonts: Oxanium (display), Space Grotesk (heading), DM Sans (body), DM Mono. Colo
 | `seo-metadata` | Titles, descriptions, OG image, sitemap, robots, Person JSON-LD. |
 | `git-manager` | Branches, Conventional Commits, PRs to `dev`, Vercel preview. Commits/pushes only when asked. |
 
-Workflow per section: `skills-scout` (new area) → `design-director` (+ `content-writer` for copy) → `frontend-engineer` + `motion-engineer` → `quality-guard` → `visual-qa-tester` → `docs-keeper`. Before a release: `performance-optimizer`, `accessibility-auditor`, `seo-metadata`, then `git-manager`. Each agent file has a `## Skills` section: installed skills plus skills.sh recommendations (install only with owner approval).
+Big changes and ports start with `architect`. Workflow per section: `skills-scout` (new area) → `design-director` (+ `content-writer` for copy) → `frontend-engineer` + `motion-engineer` → `quality-guard` → `visual-qa-tester` → `docs-keeper`. Before a release: `performance-optimizer`, `accessibility-auditor`, `seo-metadata`, then `git-manager`. Each agent file has a `## Skills` section: installed skills plus skills.sh recommendations (install only with owner approval).
 
 `.claude/` is tracked in git (agents, skills, launch.json); only `.claude/settings.local.json` is ignored.
 
 ## Skills
 
 - Installed plugins: `ui-ux-pro-max` (synced); `frontend-design:frontend-design` in the desktop app.
-- Installed project skills in `.claude/skills/` (tracked in git, copied from GitHub on 2027-01-01 after reading them): `vercel-react-best-practices` (vercel-labs/agent-skills), `emil-design-eng` (emilkowalski/skills), `performance` and `accessibility` (addyosmani/web-quality-skills), `webapp-testing` (anthropics/skills, needs Python Playwright), `commit` (getsentry/skills), and 12 `threejs-*` skills (cloudai-x/threejs-skills: fundamentals, loaders, materials, lighting, textures, geometry, shaders, postprocessing, animation, interaction, performance, asset-pipeline). Each agent's `## Skills` section says which to load.
+- Installed project skills in `.claude/skills/` (tracked in git, copied from GitHub on 2027-01-01 after reading them): `vercel-react-best-practices` (vercel-labs/agent-skills), `emil-design-eng` (emilkowalski/skills), `performance` and `accessibility` (addyosmani/web-quality-skills), `webapp-testing` (anthropics/skills, needs Python Playwright), `commit` (getsentry/skills), `vercel-composition-patterns` (vercel-labs/agent-skills), `architecture-decision-records` (wshobson/agents), and 12 `threejs-*` skills (cloudai-x/threejs-skills: fundamentals, loaders, materials, lighting, textures, geometry, shaders, postprocessing, animation, interaction, performance, asset-pipeline). Each agent's `## Skills` section says which to load.
 - `next-best-practices` no longer exists (vercel-labs/next-skills moved it into Next.js bundled docs).
 - Still only recommended (not installed): listed per agent in `.claude/agents/*.md`.
 - **Do not install**: `taste-skill` (leonxlnx) and `impeccable` (pbakaus).
@@ -98,4 +103,5 @@ Workflow per section: `skills-scout` (new area) → `design-director` (+ `conten
 ## History
 
 - 2026-12-13 to 2026-12-24: "After Hours" redesign built on this branch but never committed. Removed on 2027-01-01; a full backup is at `~/portfolio-after-hours-backup-2027-01-01.tar.gz` (changed + new files and `tracked.patch`).
-- 2027-01-01: Kept ESLint flat config and `lint:fix`/`check` scripts; added 6 sub-agents (performance-optimizer, visual-qa-tester, content-writer, accessibility-auditor, seo-metadata, git-manager) and per-agent skills; installed 6 skill sources (18 skills) into `.claude/skills/`; `.claude/` no longer gitignored (except `settings.local.json`).
+- 2027-01-01: Old portfolio (sections, ui, layout components, framer-motion, react-toastify, lucide-react, react-icons, old fonts and images) removed; 3D journey ported as step A.
+- 2027-01-01: Kept ESLint flat config and `lint:fix`/`check` scripts; added 7 sub-agents (architect, performance-optimizer, visual-qa-tester, content-writer, accessibility-auditor, seo-metadata, git-manager) and per-agent skills; installed 6 skill sources (18 skills) into `.claude/skills/`; `.claude/` no longer gitignored (except `settings.local.json`).

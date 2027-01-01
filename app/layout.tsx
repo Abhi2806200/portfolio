@@ -1,44 +1,33 @@
 import type { Metadata, Viewport } from "next";
-import { Space_Grotesk, DM_Sans, DM_Mono, Oxanium } from "next/font/google";
+import { Inter, Sacramento, Unbounded } from "next/font/google";
 import { siteConfig, socialLinks } from "@/lib/data";
-import CursorProvider from "@/components/layout/CursorProvider";
-import Navbar from "@/components/layout/Navbar";
-import Footer from "@/components/layout/Footer";
-import BackgroundWrapper from "@/components/ui/BackgroundWrapper";
-import PageLoader from "@/components/ui/PageLoader";
-import ScrollProgressBar from "@/components/ui/ScrollProgressBar";
 import "./globals.css";
 
-const spaceGrotesk = Space_Grotesk({
+const unbounded = Unbounded({
   subsets: ["latin"],
-  variable: "--font-space-grotesk",
-  weight: ["400", "500", "600", "700"],
+  variable: "--font-unbounded",
+  weight: ["200", "300", "400", "500"],
   display: "swap",
 });
 
-const dmSans = DM_Sans({
+const inter = Inter({
   subsets: ["latin"],
-  variable: "--font-dm-sans",
+  variable: "--font-inter",
   weight: ["400", "500", "600"],
   display: "swap",
 });
 
-const dmMono = DM_Mono({
+const sacramento = Sacramento({
   subsets: ["latin"],
-  variable: "--font-dm-mono",
-  weight: ["400", "500"],
+  variable: "--font-sacramento",
+  weight: "400",
   display: "swap",
 });
 
-const oxanium = Oxanium({
-  subsets: ["latin"],
-  variable: "--font-oxanium",
-  weight: ["400", "500", "600", "700", "800"],
-  display: "swap",
-});
+const prePaint = `(function(){var d=document.documentElement,rm=matchMedia("(prefers-reduced-motion: reduce)").matches,gl=false;try{var c=document.createElement("canvas");gl=!!(c.getContext("webgl2")||c.getContext("webgl"))}catch(e){}if(rm||!gl){d.classList.add("flat");d.classList.remove("locked")}else d.classList.add("gl")})();`;
 
 export const viewport: Viewport = {
-  themeColor: "#0a0a0f",
+  themeColor: "#E4E1E4",
   width: "device-width",
   initialScale: 1,
   maximumScale: 5,
@@ -111,7 +100,6 @@ export const metadata: Metadata = {
   },
 };
 
-/* ── Structured data: Person + WebSite ── */
 const personSchema = {
   "@context": "https://schema.org",
   "@type": "Person",
@@ -154,8 +142,13 @@ const websiteSchema = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${spaceGrotesk.variable} ${dmSans.variable} ${dmMono.variable} ${oxanium.variable}`}>
+    <html
+      lang="en"
+      className={`locked ${unbounded.variable} ${inter.variable} ${sacramento.variable}`}
+      suppressHydrationWarning
+    >
       <head>
+        <script dangerouslySetInnerHTML={{ __html: prePaint }} />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(personSchema) }}
@@ -165,18 +158,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteSchema) }}
         />
       </head>
-      <body className="bg-background text-text-primary font-body antialiased">
-        <PageLoader />
-        <ScrollProgressBar />
-        <BackgroundWrapper />
-        <CursorProvider>
-          <div className="relative z-10">
-            <Navbar />
-            {children}
-            <Footer />
-          </div>
-        </CursorProvider>
-      </body>
+      <body>{children}</body>
     </html>
   );
 }

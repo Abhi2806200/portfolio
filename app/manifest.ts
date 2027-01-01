@@ -8,8 +8,8 @@ export default function manifest(): MetadataRoute.Manifest {
       "Software Developer specializing in React, Next.js, TypeScript & AI integration. Available for freelance projects.",
     start_url: "/",
     display: "standalone",
-    background_color: "#0a0a0f",
-    theme_color: "#0a0a0f",
+    background_color: "#E4E1E4",
+    theme_color: "#E4E1E4",
     icons: [
       {
         src: "/apple-icon",

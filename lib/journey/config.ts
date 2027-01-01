@@ -35,7 +35,33 @@ export const MOBILE_BUDGET = {
   freezeShadowsAfter: 0.87,
   recaptureShadowsAt: 0.95,
   endingCamera: [0.93, 0.95, 0.97],
+  projectsCamera: [0.6, 0.66, 0.7, 0.76, 0.035],
 } as const;
+
+export const SKILL_BOARD = {
+  fadeIn: [34, 18],
+  clear: { desktop: 7, mobile: 10 },
+  fadeOut: 4,
+  liftNear: 1.8,
+  liftFar: 0.6,
+} as const;
+
+export const TABLET_WIDTH = 1024;
+
+export const TABLET_PORTRAIT_FRAMING = {
+  weight: [
+    [0.78, 0],
+    [0.82, 1],
+    [0.885, 1],
+    [0.9, 0],
+  ],
+  center: [
+    [0.76, 0],
+    [0.78, 1],
+  ],
+  pull: 8,
+  rise: 0.18,
+} as const satisfies { weight: readonly OffsetKey[]; center: readonly OffsetKey[]; pull: number; rise: number };
 
 export const JOURNEY: JourneyConfig = {
   total: { desktop: 1500, mobile: 1000 },
@@ -61,8 +87,9 @@ export const JOURNEY: JourneyConfig = {
     [0.29, [11, 3.4, -149], [3.5, 2.2, -164]],
     [0.33, [0.6, 3.2, -176], [0, 1.6, -195]],
     [0.47, [2.6, 3.2, -292], [0, 1.4, -310]],
-    [0.52, [2.2, 3.1, -330], [0, 2.2, -350]],
-    [0.565, [1.8, 3, -362], [0, 2.8, -385]],
+    [0.5, [2.4, 3.1, -308], [0.6, 4.6, -330]],
+    [0.535, [2.1, 3.1, -332], [0.6, 4.6, -354]],
+    [0.57, [1.8, 3, -356], [0.5, 4.4, -378]],
     [0.6, [1.6, 3.1, -384], [0, 10, -440]],
     [0.655, [10, 28, -416], [0, 42, -440]],
     [0.705, [5, 74, -412], [0, 79, -452]],

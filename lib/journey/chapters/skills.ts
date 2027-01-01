@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { SKILL_BOARD } from "../config";
 import { roundRect, type Kit } from "../kit";
 import { randomBetween as rnd, smoothstep } from "../math";
 import type { SkillGroupRow } from "../sceneData";
@@ -101,6 +102,8 @@ export function buildSkills(kit: Kit, group: THREE.Group, skillGroups: SkillGrou
     group.add(cloth);
   }
 
+  const clear = mobile ? SKILL_BOARD.clear.mobile : SKILL_BOARD.clear.desktop;
+  const shown = clear + SKILL_BOARD.fadeOut;
   const boards: Board[] = skillGroups.map((row, i) => {
     const board = new THREE.Group();
     board.position.set(0.3, 4.9, BOARD_Z[i]);
@@ -134,18 +137,17 @@ export function buildSkills(kit: Kit, group: THREE.Group, skillGroups: SkillGrou
 
       let active = 0;
       if (progress > 0.47 && progress < 0.6) {
-        boards.forEach((board, i) => {
-          if (cameraTarget.z < board.z + 24) active = i;
-        });
+        const ahead = boards.findIndex((board) => cameraTarget.z - board.z >= shown);
+        active = ahead < 0 ? boards.length - 1 : ahead;
       }
       items.forEach((item, i) => item.classList.toggle("act", i === active));
 
       boards.forEach((board) => {
         const distance = cameraTarget.z - board.z;
-        const opacity = smoothstep(32, 14, distance) * (1 - smoothstep(2, -3, distance));
+        const opacity = smoothstep(SKILL_BOARD.fadeIn[0], SKILL_BOARD.fadeIn[1], distance) * smoothstep(clear, shown, distance);
         board.material.opacity = opacity;
         board.group.visible = opacity > 0.01;
-        board.group.position.y = 4.9 + (1 - opacity) * 0.6;
+        board.group.position.y = 4.9 + (1 - opacity) * (distance < shown ? SKILL_BOARD.liftNear : SKILL_BOARD.liftFar);
       });
     },
   };

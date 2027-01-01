@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { JOURNEY, type OffsetKey } from "./config";
+import { smoothstep } from "./math";
 
 export interface CameraPath {
   sample(progress: number, position: THREE.Vector3, target: THREE.Vector3): void;
@@ -50,4 +51,11 @@ export function hurryEnding(progress: number, [from, reach, facade]: readonly [n
   if (progress <= from) return progress;
   if (progress <= reach) return from + ((progress - from) * (facade - from)) / (reach - from);
   return facade + ((progress - reach) * (1 - facade)) / (1 - reach);
+}
+
+export function leadProgress(
+  progress: number,
+  [from, reach, release, to, lead]: readonly [number, number, number, number, number],
+): number {
+  return progress + lead * (smoothstep(from, reach, progress) - smoothstep(release, to, progress));
 }

@@ -5,7 +5,7 @@ import { createStreet } from "./actors/street";
 import { disposeModel, loadCarModel, loadEnvironment, loadModel } from "./assets";
 import { createAtmosphere } from "./atmosphere";
 import { createAmbience } from "./audio";
-import { createCameraPath, hurryEnding, keyframeValue } from "./camera";
+import { createCameraPath, hurryEnding, keyframeValue, leadProgress } from "./camera";
 import { buildAbout } from "./chapters/about";
 import { buildContact } from "./chapters/contact";
 import { buildEnding } from "./chapters/ending";
@@ -16,7 +16,7 @@ import { buildProjects } from "./chapters/projects";
 import { buildSkills } from "./chapters/skills";
 import { buildTunnel } from "./chapters/tunnel";
 import type { Chapter, Frame, LinkTarget, PickableChapter } from "./chapters/types";
-import { JOURNEY, MOBILE_BUDGET, MOBILE_WIDTH, type SceneId } from "./config";
+import { JOURNEY, MOBILE_BUDGET, MOBILE_WIDTH, TABLET_PORTRAIT_FRAMING, TABLET_WIDTH, type SceneId } from "./config";
 import { all, byId } from "./dom";
 import { paintLoaderBackground } from "./intro/background";
 import { showLoaderHead } from "./intro/head";
@@ -335,10 +335,12 @@ export function startJourney(): Journey {
   let width = window.innerWidth;
   let height = window.innerHeight;
   let narrow = width < NARROW_WIDTH;
+  let tabletPortrait = false;
   const resize = () => {
     width = window.innerWidth;
     height = window.innerHeight;
     narrow = width < NARROW_WIDTH;
+    tabletPortrait = !narrow && width < TABLET_WIDTH && height > width;
     renderer.setPixelRatio(pixelRatioFor(width, height));
     renderer.setSize(width, height, false);
     camera.aspect = width / height;
@@ -638,6 +640,10 @@ export function startJourney(): Journey {
     if (narrow) {
       const shift = height * 0.14 * smoothstep(0.15, 0.2, progress) * (1 - smoothstep(0.9, 0.93, progress));
       camera.setViewOffset(width, height, 0, shift, width, height);
+    } else if (tabletPortrait) {
+      const side = keyframeValue(JOURNEY.offset, progress) * (1 - keyframeValue(TABLET_PORTRAIT_FRAMING.center, progress));
+      const rise = TABLET_PORTRAIT_FRAMING.rise * keyframeValue(TABLET_PORTRAIT_FRAMING.weight, progress);
+      camera.setViewOffset(width, height, -width * side, height * rise, width, height);
     } else {
       camera.setViewOffset(width, height, -width * keyframeValue(JOURNEY.offset, progress), 0, width, height);
     }
@@ -697,8 +703,16 @@ export function startJourney(): Journey {
       groups[id].visible = progress >= from && progress <= to;
     });
     atmosphere.applyMood(progress);
-    const cameraProgress = narrow ? hurryEnding(progress, MOBILE_BUDGET.endingCamera) : progress;
+    const cameraProgress = narrow
+      ? leadProgress(hurryEnding(progress, MOBILE_BUDGET.endingCamera), MOBILE_BUDGET.projectsCamera)
+      : tabletPortrait
+        ? hurryEnding(progress, MOBILE_BUDGET.endingCamera)
+        : progress;
     cameraPath.sample(cameraProgress, target, look);
+    if (tabletPortrait) {
+      const pull = TABLET_PORTRAIT_FRAMING.pull * keyframeValue(TABLET_PORTRAIT_FRAMING.weight, progress);
+      if (pull > 0) target.addScaledVector(temp.subVectors(target, look).normalize(), pull);
+    }
     const ease = 1 - Math.exp(-delta * 3);
     smoothX += (pointerX - smoothX) * ease;
     smoothY += (pointerY - smoothY) * ease;

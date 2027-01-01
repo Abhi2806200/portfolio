@@ -45,3 +45,9 @@ export function keyframeValue(keys: readonly OffsetKey[], progress: number): num
   }
   return keys[keys.length - 1][1];
 }
+
+export function hurryEnding(progress: number, [from, reach, facade]: readonly [number, number, number]): number {
+  if (progress <= from) return progress;
+  if (progress <= reach) return from + ((progress - from) * (facade - from)) / (reach - from);
+  return facade + ((progress - reach) * (1 - facade)) / (1 - reach);
+}

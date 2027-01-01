@@ -33,6 +33,7 @@ export const MOBILE_BUDGET = {
   avatarShadow: false,
   loaderHead: false,
   freezeShadowsAfter: 0.87,
+  endingCamera: [0.93, 0.95, 0.97],
 } as const;
 
 export const JOURNEY: JourneyConfig = {

@@ -5,7 +5,7 @@ import { createStreet } from "./actors/street";
 import { loadCarModel, loadEnvironment, loadModel } from "./assets";
 import { createAtmosphere } from "./atmosphere";
 import { createAmbience } from "./audio";
-import { createCameraPath, keyframeValue } from "./camera";
+import { createCameraPath, hurryEnding, keyframeValue } from "./camera";
 import { buildAbout } from "./chapters/about";
 import { buildContact } from "./chapters/contact";
 import { buildEnding } from "./chapters/ending";
@@ -585,7 +585,7 @@ export function startJourney(): Journey {
       groups[id].visible = progress >= from && progress <= to;
     });
     atmosphere.applyMood(progress);
-    cameraPath.sample(progress, target, look);
+    cameraPath.sample(narrow ? hurryEnding(progress, MOBILE_BUDGET.endingCamera) : progress, target, look);
     const ease = 1 - Math.exp(-delta * 3);
     smoothX += (pointerX - smoothX) * ease;
     smoothY += (pointerY - smoothY) * ease;

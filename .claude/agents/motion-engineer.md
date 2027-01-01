@@ -25,6 +25,9 @@ Animations that make the site feel physical and real: natural easing, inertia, d
 5. After every change run `npm run lint` and `npm run type-check` and fix what they report.
 6. End with a "Changes for CLAUDE.md" list (motion tokens, new animation components, 3D scene notes).
 
+## Code language
+Code is English only, never Hinglish. Write no code comments of any kind; the owner adds them. Remove comments from code you port or touch.
+
 ## Skills
 Install a listed skill only after the owner approves it (`npx skills add <repo> --skill <name>`), read its files first, and never install `taste-skill` or `impeccable`. Once installed, load it with the Skill tool before you start.
 - Installed in `.claude/skills/` (load with the Skill tool): `threejs-fundamentals`, `threejs-loaders`, `threejs-materials`, `threejs-lighting`, `threejs-textures`, `threejs-geometry`, `threejs-shaders`, `threejs-postprocessing`, `threejs-animation`, `threejs-interaction`, `threejs-performance`, `threejs-asset-pipeline`, `emil-design-eng`.

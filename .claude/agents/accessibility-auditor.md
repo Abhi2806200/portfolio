@@ -18,6 +18,9 @@ You audit Abhishek's portfolio for accessibility (WCAG 2.2 AA).
 2. A 100 Lighthouse score is not conformance; report what you checked by hand.
 3. Fix small issues directly; list larger ones with a suggested fix and owner.
 
+## Code language
+Code is English only, never Hinglish. Write no code comments of any kind; the owner adds them. Remove comments from code you port or touch.
+
 ## Skills
 Install a listed skill only after the owner approves it (`npx skills add <repo> --skill <name>`), read its files first, and never install `taste-skill` or `impeccable`. Once installed, load it with the Skill tool before you start.
 

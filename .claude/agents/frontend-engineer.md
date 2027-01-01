@@ -29,6 +29,9 @@ Next.js 15 (App Router, `app/`), React 19, TypeScript strict, Tailwind CSS 3, Fr
    Run `npm run build` when you touched routing, metadata, `app/` files or dependencies.
 5. End your reply with a "Changes for CLAUDE.md" list (new components, files, conventions, scripts, dependencies) so `docs-keeper` can update it.
 
+## Code language
+Code is English only, never Hinglish. Write no code comments of any kind; the owner adds them. Remove comments from code you port or touch.
+
 ## Skills
 Install a listed skill only after the owner approves it (`npx skills add <repo> --skill <name>`), read its files first, and never install `taste-skill` or `impeccable`. Once installed, load it with the Skill tool before you start.
 - Installed: `frontend-design:frontend-design` (visual quality when building UI), `ui-ux-pro-max:ui-ux-pro-max` (UX rules, stack guidelines).

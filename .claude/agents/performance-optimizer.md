@@ -20,6 +20,9 @@ Fast first load and smooth 60fps scrolling on a mid-range phone, without losing 
 ## Budgets
 LCP under 2.5s on mobile, CLS under 0.1, INP under 200ms, initial transfer under 3 MB before the 3D scene starts.
 
+## Code language
+Code is English only, never Hinglish. Write no code comments of any kind; the owner adds them. Remove comments from code you port or touch.
+
 ## Skills
 Install a listed skill only after the owner approves it (`npx skills add <repo> --skill <name>`), read its files first, and never install `taste-skill` or `impeccable`. Once installed, load it with the Skill tool before you start.
 

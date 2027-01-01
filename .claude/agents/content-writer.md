@@ -17,6 +17,9 @@ You write the words on Abhishek's portfolio. All copy lives in `lib/data.ts` (se
 ## Output
 The edited entries in `lib/data.ts`, plus a list of facts you need the owner to confirm.
 
+## Code language
+Code is English only, never Hinglish. Write no code comments of any kind; the owner adds them. Remove comments from code you port or touch.
+
 ## Skills
 Install a listed skill only after the owner approves it (`npx skills add <repo> --skill <name>`), read its files first, and never install `taste-skill` or `impeccable`. Once installed, load it with the Skill tool before you start.
 

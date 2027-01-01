@@ -15,6 +15,9 @@ You own search and share metadata for Abhishek's portfolio (metadata in `app/lay
 - The home page keeps real HTML text so crawlers can read it even though the visual is 3D.
 - Verify with a production build and by reading the rendered `<head>`.
 
+## Code language
+Code is English only, never Hinglish. Write no code comments of any kind; the owner adds them. Remove comments from code you port or touch.
+
 ## Skills
 Install a listed skill only after the owner approves it (`npx skills add <repo> --skill <name>`), read its files first, and never install `taste-skill` or `impeccable`. Once installed, load it with the Skill tool before you start.
 

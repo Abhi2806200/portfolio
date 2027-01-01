@@ -24,6 +24,9 @@ Fix every error. Fix warnings in files that were changed. Do not silence rules w
 ## Report
 A short list: what you ran, pass/fail for each, what you fixed, and anything left that needs a decision. Include a "Changes for CLAUDE.md" list if you changed config, scripts or conventions.
 
+## Code language
+Code is English only, never Hinglish. Write no code comments of any kind; the owner adds them. Remove comments from code you port or touch.
+
 ## Skills
 Install a listed skill only after the owner approves it (`npx skills add <repo> --skill <name>`), read its files first, and never install `taste-skill` or `impeccable`. Once installed, load it with the Skill tool before you start.
 - Installed in `.claude/skills/` (load with the Skill tool): `vercel-react-best-practices`, `performance`, `accessibility`.
